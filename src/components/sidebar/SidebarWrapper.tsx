@@ -1,0 +1,33 @@
+"use client";
+
+import * as React from "react";
+import { usePathname } from "next/navigation";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { AppSidebar } from "./AppSidebar";
+
+interface SidebarWrapperProps {
+  children: React.ReactNode;
+}
+
+export function SidebarWrapper({ children }: SidebarWrapperProps) {
+  const pathname = usePathname();
+  const isAuth =
+    pathname === "/login" ||
+    pathname === "/sign-up" ||
+    pathname.startsWith("/password-reset");
+
+  if (isAuth) {
+    return <>{children}</>;
+  }
+
+  return (
+    <SidebarProvider>
+      <div className="flex min-h-screen w-full">
+        <AppSidebar />
+        <div className="flex-1 flex flex-col w-full overflow-auto">
+          {children}
+        </div>
+      </div>
+    </SidebarProvider>
+  );
+}
