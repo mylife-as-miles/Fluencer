@@ -15,7 +15,7 @@ const AnimatedGift = () => {
       onClick={() => window.open(url, "_blank")}
       title="Bonus"
     >
-      <FaGift size={25} />
+      <FaGift className="text-[15px] md:text-[25px]" />
     </motion.div>
   );
 };
