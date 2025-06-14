@@ -20,6 +20,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FaX } from "react-icons/fa6";
+import Cookies from "js-cookie";
+import { toast } from "sonner";
+import api from "@/lib/api";
 
 interface ScriptGeneratePopupProps {
   open: boolean;
@@ -38,10 +41,35 @@ const ScriptGeneratePopup: React.FC<ScriptGeneratePopupProps> = ({
   const [newSourceType, setNewSourceType] = useState(sourceTypes[0]);
   const [newSourceUrl, setNewSourceUrl] = useState("");
 
-  const handleGenerate = () => {
-    // TODO: implement AI script generation
-    console.log("Generate script prompt:", prompt);
-    onOpenChange(false);
+  const handleGenerate = async () => {
+    const csrfToken = Cookies.get("csrf_token");
+    if (!csrfToken) {
+      toast.error("Authentication required. Please log in.");
+      return;
+    }
+    try {
+      const response = await api.post<{ id: number; script: string }>(
+        "/api/script/",
+        {
+          prompt,
+          duration,
+          additionalSources: sources.map((s) => s.url),
+        },
+        {
+          headers: { "X-CSRFTOKEN": csrfToken },
+        }
+      );
+      if (response.status === 200) {
+        console.log("Generated script:", response.data.script);
+        onOpenChange(false);
+      } else {
+        console.error("Script generation error:", response.data);
+        toast.error("Script generation failed.");
+      }
+    } catch (err) {
+      console.error("Network or server error:", err);
+      toast.error("Script generation failed.");
+    }
   };
 
   const addSource = () => {
