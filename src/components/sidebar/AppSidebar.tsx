@@ -1,5 +1,6 @@
 "use client";
 
+import useAuthStore from "@/lib/authStore";
 import * as React from "react";
 import {
   Sidebar,
@@ -10,7 +11,7 @@ import {
 } from "@/components/ui/sidebar";
 // import { TeamSwitcher } from "./TeamSwitcher";
 import { NavMain } from "./NavMain";
-import { NavProjects } from "./NavProjects";
+// import { NavProjects } from "./NavProjects";
 import { NavUser } from "./NavUser";
 import {
   AudioWaveform,
@@ -27,11 +28,6 @@ import {
 
 // Sample data; replace with real API or props
 const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
   teams: [
     { name: "Acme Inc", logo: GalleryVerticalEnd, plan: "Enterprise" },
     { name: "Acme Corp.", logo: AudioWaveform, plan: "Startup" },
@@ -39,7 +35,7 @@ const data = {
   ],
   navMain: [
     {
-      title: "Playground",
+      title: "My Influencers",
       url: "#",
       icon: SquareTerminal,
       isActive: true,
@@ -50,7 +46,7 @@ const data = {
       ],
     },
     {
-      title: "Models",
+      title: "Fluencer Studio",
       url: "#",
       icon: Bot,
       items: [
@@ -60,7 +56,7 @@ const data = {
       ],
     },
     {
-      title: "Documentation",
+      title: "My Ads",
       url: "#",
       icon: BookOpen,
       items: [
@@ -71,7 +67,18 @@ const data = {
       ],
     },
     {
-      title: "Settings",
+      title: "Face Swap",
+      url: "#",
+      icon: Settings2,
+      items: [
+        { title: "General", url: "#" },
+        { title: "Team", url: "#" },
+        { title: "Billing", url: "#" },
+        { title: "Limits", url: "#" },
+      ],
+    },
+    {
+      title: "My Characters",
       url: "#",
       icon: Settings2,
       items: [
@@ -90,17 +97,23 @@ const data = {
 };
 
 export function AppSidebar() {
+  // pull user info from auth store
+  const userName = useAuthStore((state) => state.userName) ?? "";
+  const userEmail = useAuthStore((state) => state.userEmail) ?? "";
+  const userAvatar =
+    useAuthStore((state) => state.userAvatar) ?? "";
+
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
-        {/* <TeamSwitcher teams={data.teams} /> */}
-      </SidebarHeader>
+      <SidebarHeader>{/* <TeamSwitcher teams={data.teams} /> */}</SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
+        {/* <NavProjects projects={data.projects} /> */}
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser
+          user={{ name: userName, email: userEmail, avatar: userAvatar }}
+        />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

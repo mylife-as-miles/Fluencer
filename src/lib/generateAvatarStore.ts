@@ -38,6 +38,8 @@ interface GenerateAvatarStore {
   setGeneratedAvatarUrl: (url: string | null) => void;
   supportedLanguages: string[];
   setSupportedLanguages: (languages: string[]) => void;
+  showMagicWandDialog: boolean;
+  setShowMagicWandDialog: (value: boolean) => void;
 
   // New TTS state variables
   ttsSupportedLanguages: TTSLanguage[];
@@ -77,23 +79,31 @@ export const useGenerateAvatarStore = create<GenerateAvatarStore>((set) => ({
   setGeneratedAvatarUrl: (url) => set({ generatedAvatarUrl: url }),
   supportedLanguages: [],
   setSupportedLanguages: (languages) => set({ supportedLanguages: languages }),
+  showMagicWandDialog: false,
+  setShowMagicWandDialog: (value) => set({ showMagicWandDialog: value }),
 
   // New TTS state initializers and setters
   ttsSupportedLanguages: [],
-  setTtsSupportedLanguages: (languages) => set({ ttsSupportedLanguages: languages }),
+  setTtsSupportedLanguages: (languages) =>
+    set({ ttsSupportedLanguages: languages }),
   selectedTtsLanguage: null,
   setSelectedTtsLanguage: (languageValue) => {
     // Reset region when language changes
     set({ selectedTtsLanguage: languageValue, selectedTtsRegion: null });
   },
   selectedTtsRegion: null,
-  setSelectedTtsRegion: (regionValue) => set({ selectedTtsRegion: regionValue }),
+  setSelectedTtsRegion: (regionValue) =>
+    set({ selectedTtsRegion: regionValue }),
 }));
 
-export const selectTtsRegionsForSelectedLanguage = (state: GenerateAvatarStore): TTSLanguageRegion[] => {
+export const selectTtsRegionsForSelectedLanguage = (
+  state: GenerateAvatarStore
+): TTSLanguageRegion[] => {
   if (!state.selectedTtsLanguage) {
     return [];
   }
-  const language = state.ttsSupportedLanguages.find(lang => lang.value === state.selectedTtsLanguage);
+  const language = state.ttsSupportedLanguages.find(
+    (lang) => lang.value === state.selectedTtsLanguage
+  );
   return language ? language.children : [];
 };

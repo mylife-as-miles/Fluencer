@@ -10,6 +10,7 @@ import Image from "next/image";
 import useCreditStore from "@/lib/creditStore";
 import useTutorialStore from "@/lib/tutorialStore";
 import AnimatedGift from "@/components/AnimatedGift";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
 const Navbar = () => {
   const router = useRouter();
@@ -46,6 +47,7 @@ const Navbar = () => {
               height={150}
             />
           </div>
+          <SidebarTrigger className="mr-4 lg:hidden text-white" />
           <div className="w-full">
             <p className="lg:px-5 text-xs md:text-sm lg:text-base hidden md:inline text-brand-text-secondary w-full">
               Grow your social media with AI Spokesperson videos
@@ -56,8 +58,7 @@ const Navbar = () => {
         <div className="flex gap-4 items-center">
           <AnimatedGift />
           <LuCircleHelp
-            className="text-white hover:text-white/80 cursor-pointer"
-            size={25}
+            className="text-white hover:text-white/80 cursor-pointer text-[15px] md:text-[25px]"
             title="Tutorial"
             onClick={() => {
               useTutorialStore.setState({ showTutorials: true });
