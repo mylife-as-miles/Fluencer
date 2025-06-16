@@ -2,6 +2,7 @@
 
 import useAuthStore from "@/lib/authStore";
 import * as React from "react";
+import { usePathname } from "next/navigation";
 import {
   Sidebar,
   SidebarContent,
@@ -36,7 +37,7 @@ const data = {
   navMain: [
     {
       title: "My Influencers",
-      url: "#",
+      url: "/myinfluencer",
       icon: SquareTerminal,
       isActive: true,
       items: [
@@ -47,7 +48,7 @@ const data = {
     },
     {
       title: "Fluencer Studio",
-      url: "#",
+      url: "/studio",
       icon: Bot,
       items: [
         { title: "Genesis", url: "#" },
@@ -57,7 +58,7 @@ const data = {
     },
     {
       title: "My Ads",
-      url: "#",
+      url: "/myads",
       icon: BookOpen,
       items: [
         { title: "Introduction", url: "#" },
@@ -68,7 +69,7 @@ const data = {
     },
     {
       title: "Face Swap",
-      url: "#",
+      url: "/faceswap",
       icon: Settings2,
       items: [
         { title: "General", url: "#" },
@@ -79,7 +80,7 @@ const data = {
     },
     {
       title: "My Characters",
-      url: "#",
+      url: "/mycharacter",
       icon: Settings2,
       items: [
         { title: "General", url: "#" },
@@ -100,14 +101,19 @@ export function AppSidebar() {
   // pull user info from auth store
   const userName = useAuthStore((state) => state.userName) ?? "";
   const userEmail = useAuthStore((state) => state.userEmail) ?? "";
-  const userAvatar =
-    useAuthStore((state) => state.userAvatar) ?? "";
+  const userAvatar = useAuthStore((state) => state.userAvatar) ?? "";
+  // highlight active nav item based on pathname
+  const pathname = usePathname();
+  const navItems = data.navMain.map((item) => ({
+    ...item,
+    isActive: pathname === item.url,
+  }));
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>{/* <TeamSwitcher teams={data.teams} /> */}</SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <NavMain items={navItems} />
         {/* <NavProjects projects={data.projects} /> */}
       </SidebarContent>
       <SidebarFooter>
