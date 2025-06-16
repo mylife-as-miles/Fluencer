@@ -8,6 +8,8 @@ import {
 } from "@/components/ui/hover-card";
 import { useGenerateAvatarStore } from "@/lib/generateAvatarStore";
 import { useState, useEffect } from "react";
+import { ImMagicWand } from "react-icons/im";
+import ScriptGeneratePopup from "@/components/ScriptGeneratePopup";
 
 interface ScriptTextAreaProps {
   characterLimit: number;
@@ -16,14 +18,21 @@ interface ScriptTextAreaProps {
   minCharacters?: number;
 }
 
-const ScriptTextArea: React.FC<ScriptTextAreaProps> = ({
+const ScriptTextArea = ({
   characterLimit,
   value,
   onChange,
   minCharacters = 10,
-}) => {
+}: ScriptTextAreaProps) => {
   const { supportedLanguages } = useGenerateAvatarStore();
   const [isBelowMin, setIsBelowMin] = useState(false);
+
+  const showMagicWandDialog = useGenerateAvatarStore(
+    (s) => s.showMagicWandDialog
+  );
+  const setShowMagicWandDialog = useGenerateAvatarStore(
+    (s) => s.setShowMagicWandDialog
+  );
 
   const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newValue = event.target.value;
@@ -78,8 +87,17 @@ const ScriptTextArea: React.FC<ScriptTextAreaProps> = ({
           isOverLimit ? "text-red-500" : "text-white"
         } ${isBelowMin ? "text-yellow-500" : ""}`}
       >
+        <ImMagicWand
+          className="inline-block mr-4 text-lg cursor-pointer"
+          onClick={() => setShowMagicWandDialog(true)}
+        />
         {characterCount} / {characterLimit}
       </div>
+
+      <ScriptGeneratePopup
+        open={showMagicWandDialog}
+        onOpenChange={setShowMagicWandDialog}
+      />
     </div>
   );
 };
