@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-
 export async function middleware(request: NextRequest) {
   const token = request.cookies.get("access_token")?.value;
 
@@ -21,5 +20,9 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/profile", "/pricing", "/login", "/register", "/"],
+  matcher: [
+    "/login",
+    "/register",
+    "/((?!api|_next/static|_next/image|favicon.ico).*)",
+  ],
 };

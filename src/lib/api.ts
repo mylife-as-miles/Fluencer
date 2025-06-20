@@ -35,7 +35,10 @@ api.interceptors.response.use(
       const clearAccessToken = useAuthStore.getState().clearAccessToken;
       clearAccessToken();
       Cookies.remove("access_token");
-      // You might want to redirect to the login page here
+      // Redirect user to login page
+      if (typeof window !== "undefined") {
+        window.location.href = "/login";
+      }
     }
     return Promise.reject(error);
   }
