@@ -25,6 +25,11 @@ export default function MyCharacterPage() {
     aspect_ratio: string;
     model: string;
   } | null>(null);
+  const [pollingInfo, setPollingInfo] = useState<{
+    taskId: string;
+    requestId: number;
+    model: string;
+  } | null>(null);
   // key for remounting PromptSection to reset internal form state
   const [sectionKey, setSectionKey] = useState(0);
 
@@ -59,16 +64,16 @@ export default function MyCharacterPage() {
         { headers: { "X-CSRFTOKEN": csrfToken } }
       );
       if (response.status >= 200 && response.status < 300) {
-        const urls = response.data.generated_image_urls || [];
-        setPreviews(urls);
-        toast.success("Images generated successfully.");
+        const { task_id, request_id, model } = response.data;
+        setPreviews([]);
         setShowPopup(true);
+        setPollingInfo({ taskId: task_id, requestId: request_id, model });
       } else {
-        toast.error("Image generation failed.");
+        toast.error("Image generation failed to start.");
       }
     } catch (error) {
       console.error(error);
-      toast.error("Server error generating images.");
+      toast.error("Server error starting image generation.");
     } finally {
       stopLoading();
     }
@@ -93,8 +98,69 @@ export default function MyCharacterPage() {
     }
   };
   useEffect(() => {
+    if (!pollingInfo) return;
+
+    let isCancelled = false;
+
+    const poll = async () => {
+      if (isCancelled) return;
+
+      try {
+        const { taskId, requestId, model } = pollingInfo;
+        const encodedModel = encodeURIComponent(model);
+        const response = await api.get(
+          `/api/mycharacter/task_status/${encodedModel}/${requestId}/${taskId}/`
+        );
+
+        if (isCancelled) return;
+
+        const { celery_status, application_status, result_url, error_details } =
+          response.data;
+
+        if (celery_status === "SUCCESS" || application_status === "COMPLETED") {
+          setPollingInfo(null);
+          if (result_url && result_url.length > 0) {
+            setPreviews(result_url);
+            toast.success("Images generated successfully.");
+          } else {
+            toast.error("Generation finished, but no images were returned.");
+            setShowPopup(false);
+          }
+        } else if (
+          celery_status === "FAILURE" ||
+          application_status === "FAILED"
+        ) {
+          setPollingInfo(null);
+          toast.error(error_details || "Image generation failed.");
+          setShowPopup(false);
+        } else {
+          // Still processing, poll again after a delay
+          setTimeout(poll, 5000);
+        }
+      } catch (error) {
+        if (isCancelled) return;
+        console.error(error);
+        setPollingInfo(null);
+        toast.error("Server error while checking image status.");
+        setShowPopup(false);
+      }
+    };
+
+    poll();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [pollingInfo]);
+
+  useEffect(() => {
     api.get("/api/mycharacter/characters/").then((r) => setHistory(r.data));
   }, []);
+
+  const handleCloseModal = () => {
+    setShowPopup(false);
+    setPollingInfo(null); // Stop polling if user closes modal
+  };
 
   return (
     <div className="w-full min-h-fit h-[90vh] items-start justify-center bg-brand-background hide-scrollbar">
@@ -114,8 +180,9 @@ export default function MyCharacterPage() {
             <PreviewModal
               images={previews}
               open={showPopup}
-              onClose={() => setShowPopup(false)}
+              onClose={handleCloseModal}
               onConfirm={handleConfirm}
+              isLoading={!!pollingInfo}
             />
           )}
           <PreviewGallery items={history} />

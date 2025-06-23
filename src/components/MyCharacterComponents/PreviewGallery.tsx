@@ -1,5 +1,6 @@
 import React from "react";
 import PreviewGalleryImage from "./PreviewGalleryImage";
+import EmptyCharacter from "@/components/EmptyCharacter";
 
 interface PreviewGalleryProps {
   items: { id: number; name: string; image_url: string }[];
@@ -7,7 +8,7 @@ interface PreviewGalleryProps {
 
 const PreviewGallery: React.FC<PreviewGalleryProps> = ({ items }) => {
   return (
-    <div className="text-white md:w-3/5 w-full bg-transparent p-5 border border-brand-border rounded-2xl">
+    <div className="text-white md:w-3/5 w-full max-h-[100vh] h-fit overflow-y-scroll overflow-x-hidden hide-scrollbar shadow-lg bg-transparent p-5 border border-brand-border rounded-2xl">
       {items.length ? (
         <div className="grid grid-cols-2 gap-4">
           {items.map((item) => (
@@ -26,7 +27,7 @@ const PreviewGallery: React.FC<PreviewGalleryProps> = ({ items }) => {
           ))}
         </div>
       ) : (
-        <div className="text-center text-slate-400">No saved characters</div>
+        <EmptyCharacter />
       )}
     </div>
   );

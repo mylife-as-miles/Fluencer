@@ -52,134 +52,141 @@ const PromptSection: React.FC<PromptSectionProps> = ({
   ];
 
   return (
-    <div className="w-full md:w-2/5 bg-inherit text-white h-full mb-10 md:mb-0 md:border-t-[1px] md:border-r-[1px] border-[1px] md:border-l-0 md:border-b-0 border-brand-border p-5 rounded-2xl">
-      {/* Name input */}
-      <div>
-        <label className="block text-sm font-medium text-brand-text-primary mb-1">
-          Name
-        </label>
-        <input
-          type="text"
-          className="bg-brand-input-background text-brand-text-primary w-full rounded-2xl p-4 focus:outline-none"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="E.g. Alex"
-        />
-      </div>
+    <div className="w-full md:w-2/5 bg-dark-gradient text-white h-full rounded-lg p-8 space-y-6 border border-blue-950/80">
+      <h2 className="text-2xl font-bold text-white">Create New Character</h2>
+      <p className="text-sm text-gray-300">
+        Describe your character&apos;s appearance and style to generate an image.
+      </p>
 
-      {/* Age selector */}
-      <div>
-        <label className="block text-sm font-medium text-brand-text-primary mb-1">
-          Age
-        </label>
-        <select
-          className="bg-brand-input-background text-brand-text-primary w-full rounded-2xl p-4 focus:outline-none"
-          value={age}
-          onChange={(e) => setAge(e.target.value)}
-        >
-          <option value="">Select age</option>
-          <option value="Young Adult">Young Adult</option>
-          <option value="Adult">Adult</option>
-          <option value="Senior">Senior</option>
-        </select>
-      </div>
+      <div className="border border-brand-border p-3 rounded-lg space-y-4">
+        <h3 className="text-lg font-semibold text-white">Character Details</h3>
+        {/* Name input */}
+        <div>
+          <label className="block text-sm font-medium text-brand-text-primary mb-1">
+            Name
+          </label>
+          <input
+            type="text"
+            className="w-full bg-transparent px-3 py-2 text-sm border border-brand-border rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:ring-0"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="E.g. Alex"
+          />
+        </div>
 
-      {/* More Details textarea */}
-      <div className="mt-4">
-        <label className="block text-sm font-medium text-brand-text-primary mb-1">
-          More Details
-        </label>
-        <textarea
-          className="bg-brand-input-background text-brand-text-primary w-full rounded-2xl p-4 focus:outline-none"
-          value={moreDetails}
-          onChange={(e) => setMoreDetails(e.target.value)}
-          placeholder="E.g. Tall, athletic, wearing a suit"
-          rows={2}
-        />
-      </div>
+        {/* Age selector */}
+        <div>
+          <label className="block text-sm font-medium text-brand-text-primary mb-1">
+            Age
+          </label>
+          <Select value={age} onValueChange={setAge}>
+            <SelectTrigger className="w-full border-brand-border border bg-transparent">
+              <SelectValue placeholder="Select age" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Young Adult">Young Adult</SelectItem>
+              <SelectItem value="Adult">Adult</SelectItem>
+              <SelectItem value="Senior">Senior</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-      {/* Output textarea */}
-      <div className="mt-4">
-        <label className="block text-sm font-medium text-brand-text-primary mb-1">
-          Output
-        </label>
-        <textarea
-          className="bg-brand-input-background text-brand-text-primary w-full rounded-2xl p-4 focus:outline-none"
-          value={output}
-          onChange={(e) => setOutput(e.target.value)}
-          placeholder="E.g. A portrait of a man"
-          rows={2}
-        />
-      </div>
+        {/* More Details textarea */}
+        <div>
+          <label className="block text-sm font-medium text-brand-text-primary mb-1">
+            More Details
+          </label>
+          <textarea
+            className="w-full bg-transparent px-3 py-2 text-sm border border-brand-border rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:ring-0"
+            value={moreDetails}
+            onChange={(e) => setMoreDetails(e.target.value)}
+            placeholder="E.g. Tall, athletic, wearing a suit"
+            rows={2}
+          />
+        </div>
 
-      {/* Background textarea */}
-      <div className="mt-4">
-        <label className="block text-sm font-medium text-brand-text-primary mb-1">
-          Background
-        </label>
-        <textarea
-          className="bg-brand-input-background text-brand-text-primary w-full rounded-2xl p-4 focus:outline-none"
-          value={background}
-          onChange={(e) => setBackground(e.target.value)}
-          placeholder="E.g. In a futuristic city"
-          rows={2}
-        />
+        {/* Output textarea */}
+        <div>
+          <label className="block text-sm font-medium text-brand-text-primary mb-1">
+            Style
+          </label>
+          <textarea
+            className="w-full bg-transparent px-3 py-2 text-sm border border-brand-border rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:ring-0"
+            value={output}
+            onChange={(e) => setOutput(e.target.value)}
+            placeholder="E.g. A portrait of a man"
+            rows={2}
+          />
+        </div>
+
+        {/* Background textarea */}
+        <div>
+          <label className="block text-sm font-medium text-brand-text-primary mb-1">
+            Background
+          </label>
+          <textarea
+            className="w-full bg-transparent px-3 py-2 text-sm border border-brand-border rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:ring-0"
+            value={background}
+            onChange={(e) => setBackground(e.target.value)}
+            placeholder="E.g. In a futuristic city"
+            rows={2}
+          />
+        </div>
       </div>
 
       {/* Aspect Ratio selector */}
-      <div className="mt-4">
+      <div className="border border-brand-border p-3 rounded-lg">
+        <h3 className="text-lg font-semibold text-white mb-2">Aspect Ratio</h3>
         <RadioGroup
           value={aspectRatio}
           onValueChange={setAspectRatio}
           className="flex gap-4"
         >
           {aspectOptions.map((opt) => (
-            <div
+            <label
               key={opt}
-              className={`flex items-center gap-1 p-2 rounded-lg ${
+              htmlFor={`asp-${opt}`}
+              className={`cursor-pointer flex items-center gap-2 p-3 rounded-lg border w-full justify-center ${
                 aspectRatio === opt
-                  ? "bg-slate-700"
-                  : "bg-brand-input-background"
+                  ? "bg-slate-700 border-slate-600"
+                  : "bg-transparent border-brand-border"
               }`}
             >
               <RadioGroupItem
                 value={opt}
                 id={`asp-${opt}`}
-                className="border border-white text-white focus:ring-1 focus:ring-white checked:bg-white checked:border-white"
+                className="border-slate-400 text-purple-400"
               />
-              <label
-                htmlFor={`asp-${opt}`}
-                className="cursor-pointer flex items-center gap-1 text-brand-text-primary"
-              >
-                {opt === "9:16" && <MdCropPortrait size={24} />}
-                {opt === "16:9" && <MdCropLandscape size={24} />}
-                {opt === "1:1" && <MdCropSquare size={24} />}
-                <span className="text-sm">{opt}</span>
-              </label>
-            </div>
+              {opt === "9:16" && <MdCropPortrait size={24} />}
+              {opt === "16:9" && <MdCropLandscape size={24} />}
+              {opt === "1:1" && <MdCropSquare size={24} />}
+              <span className="text-sm">{opt}</span>
+            </label>
           ))}
         </RadioGroup>
       </div>
 
       {/* Model selector */}
-      <div className="mt-4 space-y-2">
-        <Select value={model} onValueChange={setModel}>
-          <SelectTrigger>
-            <SelectValue placeholder="Image Model" />
-          </SelectTrigger>
-          <SelectContent>
-            {modelOptions.map((m) => (
-              <SelectItem key={m} value={m}>
-                {m}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <Select value={model} onValueChange={setModel}>
+        <SelectTrigger className="w-full border-brand-border border bg-transparent">
+          <SelectValue placeholder="Image Model" />
+        </SelectTrigger>
+        <SelectContent>
+          {modelOptions.map((m) => (
+            <SelectItem
+              key={m}
+              value={m}
+              className="focus:bg-brand-input-background focus:text-brand-text-secondary"
+            >
+              {m}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       {/* Custom Generate Character button: validate inputs before firing onGenerate */}
       <Button
         variant="default"
-        className="text-white sm:font-bold md:text-xl sm:text-lg bg-gradient-to-tr from-brand-accent-blue via-brand-button-start to-brand-button-end py-7 sm:px-4 px-1 w-full hover:scale-105 transition-all ease-in-out min-w-fit my-4"
+        className="text-white sm:font-bold md:text-xl sm:text-lg bg-gradient-to-tr from-brand-accent-blue via-brand-button-start to-brand-button-end py-7 sm:px-4 px-1 w-full hover:scale-105 transition-all ease-in-out min-w-fit"
         onClick={() => {
           if (isLoading) return;
           const missing: string[] = [];
@@ -204,7 +211,7 @@ const PromptSection: React.FC<PromptSectionProps> = ({
         {isLoading ? (
           "Generating..."
         ) : (
-          <p className="flex gap-4 items-center justify-center">
+          <p className="flex sm:flex-row flex-col sm:gap-4 gap-1 items-center justify-center">
             Generate Character
             <span className="flex justify-center items-center gap-2">
               <FaCoins /> 50{" "}
@@ -215,8 +222,9 @@ const PromptSection: React.FC<PromptSectionProps> = ({
       {/* View Previews button */}
       {previews.length > 0 && !showPopup && (
         <Button
-          className="flex gap-4 items-center justify-center"
+          className="flex gap-4 items-center justify-center w-full"
           onClick={onViewPreviews}
+          variant="outline"
         >
           View Previews
           <span className="flex justify-center items-center gap-2">
