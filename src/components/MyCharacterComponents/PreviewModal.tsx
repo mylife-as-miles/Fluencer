@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { AlertDialog, AlertDialogContent } from "@/components/ui/alert-dialog";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import AvatarImage from "../RealisticAvatarComponents/AvatarImage";
 import { motion, AnimatePresence } from "framer-motion";
@@ -71,9 +75,11 @@ export default function PreviewModal({
                   >
                     <Sparkles className="w-6 h-6 text-purple-400" />
                   </motion.div>
-                  <h2 className="text-xl font-semibold text-white">
-                    Character Generation
-                  </h2>
+                  <AlertDialogTitle asChild>
+                    <h2 className="text-xl font-semibold text-white">
+                      Character Generation
+                    </h2>
+                  </AlertDialogTitle>
                 </div>
               </div>
               {/* Main Content */}
@@ -224,9 +230,11 @@ export default function PreviewModal({
             >
               {/* Completed State */}
               <div className="p-6 border-b">
-                <h2 className="text-xl font-semibold text-white text-center">
-                  Character Generated!
-                </h2>
+                <AlertDialogTitle asChild>
+                  <h2 className="text-xl font-semibold text-white text-center">
+                    Character Generated!
+                  </h2>
+                </AlertDialogTitle>
               </div>
               <div className="flex-1 p-6">
                 <div className="grid grid-cols-3 gap-6 h-full">

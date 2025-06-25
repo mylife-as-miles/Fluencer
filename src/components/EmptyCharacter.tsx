@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, ArrowRight, Sparkles } from "lucide-react";
+import { User, ArrowLeft, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function EmptyCharacter() {
@@ -14,7 +14,7 @@ export default function EmptyCharacter() {
   }, []);
 
   return (
-    <div className="flex flex-col items-center justify-center p-8 bg-[#13101f] rounded-lg h-[400px] relative overflow-hidden">
+    <div className="flex flex-col items-center justify-center p-8 bg-brand-background rounded-lg h-[400px] relative overflow-hidden">
       {/* Background decoration */}
       <div className="absolute inset-0 opacity-5">
         <div className="absolute top-10 left-10 w-20 h-20 rounded-full bg-[#c41fff]"></div>
@@ -92,11 +92,11 @@ export default function EmptyCharacter() {
               and traits
             </p>
 
-            {/* Animated arrow pointing right */}
+            {/* Animated arrow pointing left */}
             <div className="flex items-center gap-4 mb-6">
               <motion.div
                 className="flex items-center gap-2 text-[#00e5c9]"
-                animate={{ x: [0, 10, 0] }}
+                animate={{ x: [0, -10, 0] }}
                 transition={{
                   repeat: Number.POSITIVE_INFINITY,
                   repeatType: "loop",
@@ -104,8 +104,8 @@ export default function EmptyCharacter() {
                   repeatDelay: 1,
                 }}
               >
+                <ArrowLeft size={20} />
                 <span className="text-sm font-medium">Start here</span>
-                <ArrowRight size={20} />
               </motion.div>
             </div>
 
@@ -122,7 +122,7 @@ export default function EmptyCharacter() {
                     repeatDelay: 3,
                   }}
                 >
-                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  <ArrowLeft className="ml-2 h-4 w-4 transition-transform group-hover:-translate-x-1" />
                 </motion.div>
               </Button>
             </motion.div>
@@ -138,17 +138,17 @@ export default function EmptyCharacter() {
                 delay: 3,
               }}
             >
-              Use the prompt section to describe your character →
+              ← Use the prompt section to describe your character
             </motion.p>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Animated background elements pointing right */}
+      {/* Animated background elements pointing left */}
       <motion.div
-        className="absolute right-4 top-1/2 transform -translate-y-1/2"
+        className="absolute left-4 top-1/2 transform -translate-y-1/2"
         animate={{
-          x: [0, 10, 0],
+          x: [0, -10, 0],
           opacity: [0.3, 0.7, 0.3],
         }}
         transition={{
@@ -162,7 +162,7 @@ export default function EmptyCharacter() {
           {[...Array(3)].map((_, i) => (
             <motion.div
               key={i}
-              className="w-8 h-0.5 bg-gradient-to-r from-transparent to-[#00e5c9]"
+              className="w-8 h-0.5 bg-gradient-to-l from-transparent to-[#00e5c9]"
               animate={{ scaleX: [0, 1, 0] }}
               transition={{
                 repeat: Number.POSITIVE_INFINITY,
