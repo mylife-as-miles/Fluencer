@@ -13,9 +13,45 @@ const api: AxiosInstance = axios.create({
 });
 
 api.interceptors.request.use(
-  (config) => {
+  async (config) => {
     const accessToken = Cookies.get("access_token");
-    if (accessToken && config.headers) {
+    const expiry = Number(Cookies.get("access_token_expiry") || "0");
+    const now = Date.now();
+    // If token expires in less than 30 minutes, refresh it
+    if (expiry && expiry - now < 30 * 60 * 1000) {
+      const refreshToken = Cookies.get("refresh_token");
+      if (refreshToken) {
+        try {
+          const res = await axios.post("/api/auth/token/refresh/", {
+            refresh: refreshToken,
+          });
+          const { access, expires_in } = res.data || {};
+          if (access && expires_in) {
+            Cookies.set("access_token", access, {
+              expires: expires_in / 86400,
+            });
+            const newExpiry = Date.now() + expires_in * 1000;
+            Cookies.set("access_token_expiry", newExpiry.toString(), {
+              expires: 7,
+            });
+            config.headers = config.headers || {};
+            config.headers.Authorization = `Bearer ${access}`;
+          } else {
+            throw new Error("Invalid refresh response");
+          }
+        } catch {
+          // If refresh fails, clear tokens and redirect to login
+          const clearAccessToken = useAuthStore.getState().clearAccessToken;
+          clearAccessToken();
+          Cookies.remove("access_token");
+          Cookies.remove("refresh_token");
+          Cookies.remove("access_token_expiry");
+          if (typeof window !== "undefined") {
+            window.location.href = "/login";
+          }
+        }
+      }
+    } else if (accessToken && config.headers) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
     return config;
@@ -27,6 +63,16 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
   (response: AxiosResponse) => {
+    // Check for X-New-Token header and update token if present
+    try {
+      const newToken = response.headers && response.headers["x-new-token"];
+      if (newToken) {
+        Cookies.set("access_token", newToken);
+        // Optionally, update expiry if your backend provides it in another header
+      }
+    } catch {
+      // Silently ignore header errors
+    }
     return response;
   },
   async (error: AxiosError) => {

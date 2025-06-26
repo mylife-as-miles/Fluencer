@@ -58,15 +58,18 @@ export default function LoginForm() {
     setSuccessMessage("");
     try {
       const response = await api.post("/api/auth/login/", data);
-      setAccessToken(response.data.token);
+      // Updated to use new response structure
+      const { access, refresh, expires_in } = response.data.tokens;
+      const csrf_token = response.data.csrf_token;
+      setAccessToken(access);
       const successMsg = "Login successful! Redirecting...";
       setSuccessMessage(successMsg);
       toast.success(successMsg);
-      Cookies.set("access_token", response.data.tokens.access, { expires: 7 });
-      Cookies.set("refresh_token", response.data.tokens.refresh, {
-        expires: 7,
-      });
-      Cookies.set("csrf_token", response.data.csrf_token, {
+      Cookies.set("access_token", access, { expires: expires_in / 86400 }); // expires_in is in seconds
+      Cookies.set("refresh_token", refresh, { expires: 7 }); // adjust as needed
+      Cookies.set("csrf_token", csrf_token, { expires: 7 });
+      const expiryTimestamp = Date.now() + expires_in * 1000;
+      Cookies.set("access_token_expiry", expiryTimestamp.toString(), {
         expires: 7,
       });
       await fetchCredits();
