@@ -97,6 +97,11 @@ const ScriptTextArea = ({
       <ScriptGeneratePopup
         open={showMagicWandDialog}
         onOpenChange={setShowMagicWandDialog}
+        initialPrompt={value}
+        onUseScript={(script) => {
+          onChange(script);
+          setShowMagicWandDialog(false);
+        }}
       />
     </div>
   );
