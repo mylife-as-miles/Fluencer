@@ -25,6 +25,7 @@ import {
   PieChart,
   Settings2,
   SquareTerminal,
+  Video,
 } from "lucide-react";
 
 // Sample data; replace with real API or props
@@ -82,6 +83,17 @@ const data = {
       title: "My Characters",
       url: "/mycharacter",
       icon: Settings2,
+      items: [
+        { title: "General", url: "#" },
+        { title: "Team", url: "#" },
+        { title: "Billing", url: "#" },
+        { title: "Limits", url: "#" },
+      ],
+    },
+    {
+      title: "Video Generator",
+      url: "/generate-video",
+      icon: Video,
       items: [
         { title: "General", url: "#" },
         { title: "Team", url: "#" },
