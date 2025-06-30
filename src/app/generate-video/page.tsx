@@ -1,6 +1,12 @@
 "use client";
 
-import ScriptTextArea from "@/components/ScriptTextArea";
+import React, { useRef, useState } from "react";
+import { uploadToCloudinary } from "@/lib/cloudinary";
+import api from "@/lib/api";
+import Cookies from "js-cookie";
+import { Loader } from "lucide-react";
+import { toast } from "sonner";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -11,11 +17,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import api from "@/lib/api";
-import Cookies from "js-cookie";
-import { Image, Loader } from "lucide-react";
-import React, { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import ScriptTextArea from "@/components/ScriptTextArea";
+import { BeautifulUploadArea } from "@/components/VideoGenerationComponents/BeautifulUploadArea";
+import { VideoPreview } from "@/components/VideoGenerationComponents/VideoPreview";
 
 export default function GenerateVideo() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -24,7 +28,6 @@ export default function GenerateVideo() {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
-
   const [scriptText, setScriptText] = useState<string>("");
   const [selectedModel, setSelectedModel] = useState<string>("");
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
@@ -33,28 +36,35 @@ export default function GenerateVideo() {
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
+
     setUploading(true);
     try {
-      const formData = new FormData();
-      formData.append("file", files[0]);
-
-      const csrfToken = Cookies.get("csrf_token");
-      const response = await api.post("/api/upload/", formData, {
-        headers: {
-          "X-CSRFTOKEN": csrfToken,
-          "Content-Type": "multipart/form-data",
-        },
-      });
-
-      if (response.data.url) {
-        setImageUrl(response.data.url);
-        toast.success("Image uploaded successfully!");
+      const urls: string[] = await uploadToCloudinary(files);
+      if (urls.length === 0) {
+        toast.error("Image upload failed");
+        return;
       }
-    } catch (err) {
+
+      setImageUrl(urls[0]);
+      toast.success("Image uploaded successfully!");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    } catch (err: unknown) {
       toast.error("Image upload failed");
       console.error("Error uploading image:", err);
     } finally {
       setUploading(false);
+    }
+  };
+
+
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleClearImage = () => {
+    setImageUrl(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
   };
 
@@ -90,18 +100,18 @@ export default function GenerateVideo() {
             : "/api/videogenerator/t2v/kling-master/";
       } else if (selectedModel === "minimax02") {
         endpoint = activeStyle === "Image To Video"
-          ? "/api/videogenerator/i2v/minimax-hailuo/"
-          : "/api/videogenerator/t2v/minimax-hailuo-t2v/";
+            ? "/api/videogenerator/i2v/minimax-hailuo/"
+            : "/api/videogenerator/t2v/minimax-hailuo-t2v/";
       } else if (selectedModel === "veo3") {
         endpoint = "/api/videogenerator/t2v/veo3/";
       } else if (selectedModel === "seedance1.0") {
         endpoint = activeStyle === "Image To Video"
-          ? "/api/videogenerator/i2v/seedance-pro/"
-          : "/api/videogenerator/t2v/seedance-pro-t2v/";
+            ? "/api/videogenerator/i2v/seedance-pro/"
+            : "/api/videogenerator/t2v/seedance-pro-t2v/";
       } else if (selectedModel === "wan2.1") {
         endpoint = activeStyle === "Image To Video"
-          ? "/api/videogenerator/i2v/wan-pro/"
-          : "/api/videogenerator/t2v/wan-pro/";
+            ? "/api/videogenerator/i2v/wan-pro/"
+            : "/api/videogenerator/t2v/wan-pro/";
       }
 
       // Prepare the request body
@@ -133,26 +143,30 @@ export default function GenerateVideo() {
 
   // Function to poll for video status
   const pollVideoStatus = async (taskId: string) => {
+    const RETRY_DELAY = 5000; // Check every 5 seconds instead of 3
+
     try {
       const csrfToken = Cookies.get("csrf_token");
-      const response = await api.get(`/api/videogenerator/t2v/${taskId}/status/`, {
+      const isImageToVideo = activeStyle === "Image To Video";
+      const statusEndpoint = isImageToVideo
+          ? `/api/videogenerator/i2v/${taskId}/status/`
+          : `/api/videogenerator/t2v/${taskId}/status/`;
+
+      const response = await api.get(statusEndpoint, {
         headers: { "X-CSRFTOKEN": csrfToken },
       });
 
       const data = response.data;
-
-      // Normalize the status to uppercase for consistent comparison
       const status = data.status.toUpperCase();
 
-      // Handle different status cases
       switch (status) {
         case "SUCCESS":
-        case "COMPLETED": // Handle both possible success states
+        case "COMPLETED":
           toast.success("Video generation completed");
           setIsGenerating(false);
           if (data.result?.video?.url) {
             setVideoUrl(data.result.video.url);
-          } else if (data.result?.url) { // Alternative response format
+          } else if (data.result?.url) {
             setVideoUrl(data.result.url);
           } else {
             console.error("No video URL in response:", data);
@@ -162,190 +176,213 @@ export default function GenerateVideo() {
 
         case "SUBMITTED":
         case "PROCESSING":
-        case "PENDING": // Explicitly handle PENDING status
-          toast.info(`Video generation in progress (${status.toLowerCase()})`, {
+        case "PENDING":
+          toast.info(`Generating video... (${status.toLowerCase()})`, {
             id: "video-generation-progress",
-            duration: 2000,
+            duration: 3000, // Longer visible duration
           });
-          setTimeout(() => pollVideoStatus(taskId), 3000);
+          setTimeout(() => pollVideoStatus(taskId), RETRY_DELAY);
           break;
 
+        case "FAILURE":
         case "FAILED":
-          toast.error(`Video generation failed: ${data.error_details || "Unknown error"}`);
+          toast.error(`Generation failed: ${data.error_details || "Unknown error"}`);
           setIsGenerating(false);
           break;
 
         default:
-          console.error("Unknown status:", status);
-          toast.error(`Unexpected status from server: ${status}`);
-          setIsGenerating(false);
+          console.warn("Unusual status:", status);
+          // Continue polling for unexpected but non-failure statuses
+          setTimeout(() => pollVideoStatus(taskId), RETRY_DELAY);
       }
     } catch (error: any) {
-      console.error("Error polling video status:", error);
+      console.error("Polling error:", error);
 
       if (error.response?.status === 404) {
-        toast.error("Video task not found. It may have expired.");
+        toast.error("This generation session expired");
       } else {
-        toast.error("Failed to check video status");
+        // Temporary network issues - retry quietly
+        console.log("Retrying after network error...");
+        setTimeout(() => pollVideoStatus(taskId), RETRY_DELAY);
       }
-
-      setIsGenerating(false);
     }
   };
 
-
   return (
-    <div className="w-full min-h-fit h-[90vh] items-start justify-center bg-brand-background hide-scrollbar text-white p-4 py-10">
-      <h2 className="text-3xl font-bold">Video Generation</h2>
-      <div className="w-full h-[0.025rem] my-3 bg-muted-foreground" />
-      <p className="text-sm text-muted-foreground">
-        Video Generator allows you to generate cinematic sequences with
-        consistent characters, camera motion, and style across multiple shots,
-        from a single prompt and image reference.
-      </p>
+      <motion.div
+          className="w-full min-h-fit h-[90vh] items-start justify-center bg-brand-background hide-scrollbar text-white p-4 py-10"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5 }}
+      >
+        <h2 className="text-3xl font-bold">Video Generation</h2>
+        <div className="w-full h-[0.025rem] my-3 bg-muted-foreground" />
+        <p className="text-sm text-muted-foreground">
+          Video Generator allows you to generate cinematic sequences with
+          consistent characters, camera motion, and style across multiple shots,
+          from a single prompt and image reference.
+        </p>
 
-      <div className="flex flex-col my-6 gap-2">
-        <h2 className="text-xl font-bold">Select Mode</h2>
-        <div className="flex gap-3 w-full  items-center justify-center">
-          {styles.map((style) => (
-            <button
-              key={style}
-              onClick={() => setActiveStyle(style)}
-              className={`text-white px-4 w-full py-2 rounded-lg ${
-                activeStyle === style
-                  ? "bg-brand-button-start"
-                  : "border border-brand-border bg-slate-900"
-              }`}
-            >
-              {style}
-            </button>
-          ))}
+        <div className="flex flex-col my-6 gap-2">
+          <h2 className="text-xl font-bold">Select Mode</h2>
+          <div className="flex gap-3 w-full items-center justify-center">
+            {styles.map((style) => (
+                <motion.button
+                    key={style}
+                    onClick={() => setActiveStyle(style)}
+                    className={`text-white px-4 w-full py-2 rounded-lg transition-all ${
+                        activeStyle === style
+                            ? "bg-brand-button-start"
+                            : "border border-brand-border bg-slate-900"
+                    }`}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                >
+                  {style}
+                </motion.button>
+            ))}
+          </div>
         </div>
-      </div>
 
-      {/* DROPDOWN */}
-      <Select onValueChange={(value) => setSelectedModel(value)}>
-        <SelectTrigger className="w-[250px] ml-auto mt-6">
-          <SelectValue placeholder="Select a Model" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectLabel>AI Models</SelectLabel>
-            <SelectItem value="wan2.1">Wan 2.1 Pro</SelectItem>
-            <SelectItem value="veo3">
-              {activeStyle === "Text To Video" ? "Veo 3.0" : ""}
-            </SelectItem>
-            <SelectItem value="kling2.1">Kling 2.1 Master</SelectItem>
-            <SelectItem value="minimax02">Minimax 02</SelectItem>
-            <SelectItem value="seedance1.0">Seedance 1.0 Pro</SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
+        {/* Model Selection */}
+        <Select onValueChange={(value) => setSelectedModel(value)}>
+          <SelectTrigger className="w-[250px] ml-auto mt-6">
+            <SelectValue placeholder="Select a Model" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectLabel>AI Models</SelectLabel>
+              <SelectItem value="wan2.1">Wan 2.1 Pro</SelectItem>
+              <SelectItem value="veo3">
+                {activeStyle === "Text To Video" ? "Veo 3.0" : ""}
+              </SelectItem>
+              <SelectItem value="kling2.1">Kling 2.1 Master</SelectItem>
+              <SelectItem value="minimax02">Minimax 02</SelectItem>
+              <SelectItem value="seedance1.0">Seedance 1.0 Pro</SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
 
-      <div className=" mx-auto w-full min-h-fit h-[60vh] items-start justify-center bg-brand-background hide-scrollbar text-white p-4 ">
-        {/* CHARACTER IMAGE */}
-        <div className="flex flex-col sm:flex-row gap-4 mx-auto">
-          {/* Left: Image and prompt */}
-          <div className="flex-1 flex flex-col gap-4">
-            {/* IMAGE UPLOAD AND PREVIEW */}
-            <div className="space-y-2">
+        <div className="mx-auto w-full min-h-fit h-[60vh] items-start justify-center bg-brand-background hide-scrollbar text-white p-4">
+          {/* Content Area */}
+          <div className="flex flex-col sm:flex-row gap-4 mx-auto">
+            {/* Left: Image and prompt */}
+            <div className="flex-1 flex flex-col gap-4">
+              {/* Image Upload Section */}
               {activeStyle === "Image To Video" && (
-                <>
-                  <div className="flex flex-row justify-between my-6">
-                    <h2 className="text-xl font-bold">Character Image</h2>
-                    <div
-                      className="py-2 px-3 cursor-pointer bg-slate-800 rounded-full flex gap-2 items-center"
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      <Image className="w-4 h-4 " />
-                      <span className="text-sm">Upload</span>
-                      <input
+                  <motion.div
+                      className="space-y-4"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.2 }}
+                  >
+                    <div className="flex flex-row justify-between items-center">
+                      <h2 className="text-xl font-bold">Character Image</h2>
+                    </div>
+
+                    <p className="text-sm text-slate-300">
+                      It is recommended that your character is against a white or
+                      plain background for best results.
+                    </p>
+
+                    <BeautifulUploadArea
+                        imageUrl={imageUrl}
+                        uploading={uploading}
+                        onUpload={handleUploadClick}
+                        onClear={handleClearImage}
+                    />
+
+                    <input
                         type="file"
                         ref={fileInputRef}
                         accept="image/*"
                         className="hidden"
                         onChange={handleFileUpload}
-                      />
-                    </div>
-                  </div>
-
-                  <p className="text-sm text-slate-300">
-                    It is recommended that your character is against a white or
-                    plain background for best results.
-                  </p>
-
-                  <div className="w-full bg-slate-800 flex items-center justify-center aspect-video rounded-md">
-                    {uploading && (
-                      <Loader className="animate-spin text-purple-500 size-6" />
-                    )}
-                    {imageUrl && (
-                      <img
-                        src={imageUrl}
-                        alt="Character Image"
-                        className="aspect-video h-full object-contain"
-                      />
-                    )}
-                    {!imageUrl && !uploading && (
-                      <div className="text-sm text-center flex flex-col items-center text-slate-300">
-                        <Image className="size-20" />
-                        <p className="mt-2">
-                          Uploaded Image will be displayed here
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </>
+                    />
+                  </motion.div>
               )}
-              <div className="flex flex-col mt-3 sm:mt-0 justify-center bg-slate-900 rounded-lg border-none p-4">
+
+              {/* Prompt Section */}
+              <motion.div
+                  className="flex flex-col mt-3 sm:mt-0 justify-center bg-slate-900 rounded-lg border-none p-4"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+              >
                 <ScriptTextArea
-                  characterLimit={400}
-                  value={scriptText}
-                  onChange={setScriptText}
+                    characterLimit={700}
+                    value={scriptText}
+                    onChange={setScriptText}
                 />
-              </div>
+              </motion.div>
 
               <p className="text-sm text-muted-foreground">
                 Describe the scene, character actions, camera angles, and any
                 specific details you want to see in the video.
               </p>
+
+              {/* Generate Button */}
+              <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+              >
+                <Button
+                    onClick={generateVideo}
+                    disabled={isGenerating || (!scriptText || (activeStyle === "Image To Video" && !imageUrl) || !selectedModel)}
+                    className="text-white font-bold sm:text-xl bg-gradient-to-tr from-brand-accent-blue via-brand-button-start to-brand-button-end sm:py-7 py-4 w-full hover:scale-105 transition-all ease-in-out"
+                >
+                  <AnimatePresence mode="wait">
+                    {isGenerating ? (
+                        <motion.div
+                            key="generating"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="flex items-center gap-2"
+                        >
+                          <motion.div
+                              animate={{ rotate: 360 }}
+                              transition={{
+                                duration: 1,
+                                repeat: Infinity,
+                                ease: "linear",
+                              }}
+                          >
+                            <Loader className="w-6 h-6 text-purple-500" />
+                          </motion.div>
+                          <span>Generating...</span>
+                        </motion.div>
+                    ) : (
+                        <motion.span
+                            key="generate"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                        >
+                          Generate Video
+                        </motion.span>
+                    )}
+                  </AnimatePresence>
+                </Button>
+              </motion.div>
             </div>
-            <Button 
-              onClick={generateVideo}
-              disabled={isGenerating || (!scriptText || (activeStyle === "Image To Video" && !imageUrl) || !selectedModel)}
-              className="text-white font-bold sm:text-xl bg-gradient-to-tr from-brand-accent-blue via-brand-button-start to-brand-button-end sm:py-7 py-4 w-full hover:scale-105 transition-all ease-in-out"
+
+            {/* Right: Video Preview */}
+            <motion.div
+                className="flex-1 mt-4"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.5 }}
             >
-              {isGenerating ? (
-                  <>
-                    <Loader className="animate-spin text-purple-500 size-6" />
-                    Generating...
-                  </>
-              ) : "Generate Video"}
-            </Button>
-          </div>
-          {/* Generated Video */}
-          {/* Generated Video Preview/Player */}
-          <div className=" bg-slate-800 flex flex-1 items-center justify-center aspect-video rounded-md mt-4">
-            {videoUrl ? (
-              <video
-                src={videoUrl}
-                controls
-                className="w-full h-full object-contain rounded"
-                poster={imageUrl || undefined}
+              <VideoPreview
+                  videoUrl={videoUrl}
+                  imageUrl={imageUrl}
+                  isGenerating={isGenerating}
               />
-            ) : (
-              <div className="flex flex-col items-center justify-center w-full h-full text-slate-400">
-                <span className="text-3xl mb-2">🎬</span>
-                <p className="text-center">
-                  Your generated video will appear here.
-                </p>
-                <p className="text-xs text-slate-500 mt-1">
-                  Generate a video to preview and download it here.
-                </p>
-              </div>
-            )}
+            </motion.div>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
   );
 }
