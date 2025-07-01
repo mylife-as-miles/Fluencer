@@ -359,7 +359,7 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
                                   </div>
 
                                   <div className="absolute bottom-0 left-0 right-0 px-2 pb-1">
-                                    <div className="font-medium text-sm text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                                    <div className="font-medium text-sm text-white mt-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
                                       {group.name}
                                     </div>
                                   </div>

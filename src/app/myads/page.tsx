@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, {  useRef, useState } from "react";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import { PlusIcon, ZapIcon, X, Download, Loader, Smartphone, Tablet, Laptop as LaptopMinimal, Expand } from "lucide-react";
 import AvatarPickerDialog from "@/components/MyAdsComponents/AvatarPickerDialog";
@@ -8,12 +8,13 @@ import { Button } from "@/components/ui/button";
 import { BsArrowRepeat } from "react-icons/bs";
 import { ImCoinDollar } from "react-icons/im";
 import ScriptTextArea from "@/components/ScriptTextArea";
-import GenerateVideoDialog from "@/components/MyAdsComponents/GenerateVideoDialog";
+import { GenerateVideoDialog } from "@/components/MyAdsComponents/GenerateVideoDialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { ImageUploadArea } from "@/components/MyAdsComponents/ImageUploadArea";
 import { AvatarUploadArea } from "@/components/MyAdsComponents/AvatarUploadArea";
 import { PulseLoader } from "@/components/LoadingAnimations";
+import api from "@/lib/api";
 
 interface AspectRatioOption {
   label: string;
@@ -22,7 +23,6 @@ interface AspectRatioOption {
 }
 
 export default function Home(): React.ReactNode {
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [scriptText, setScriptText] = useState<string>("");
   const [avatarDialogOpen, setAvatarDialogOpen] = useState<boolean>(false);
   const [selectedAvatarUrl, setSelectedAvatarUrl] = useState<string | null>(null);
@@ -45,7 +45,7 @@ export default function Home(): React.ReactNode {
 
   const previewImage: string =
       imageUrl ||
-      "https://images.unsplash.com/photo-1748443157965-e504a6532648?q=80&w=765&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
+      "https://plus.unsplash.com/premium_photo-1682097578070-901d10cabc5b?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8d3Jpc3R3YXRjaHxlbnwwfHwwfHx8MA%3D%3D";
 
   const aspectRatioOptions: AspectRatioOption[] = [
     {
@@ -114,13 +114,43 @@ export default function Home(): React.ReactNode {
     link.click();
   };
 
-  const handleGenerateImage = () => {
+  const handleGenerateImage = async () => {
     setIsGenerating(true);
-    // Simulate generation process
-    setTimeout(() => {
+
+    try {
+      // Prepare the request payload
+      const payload = {
+        prompt: scriptText,
+        aspect_ratio: aspectRatio,
+        input_images: [
+          ...(selectedAvatarUrl ? [selectedAvatarUrl] : []),
+          ...productImages,
+          ...extraImages
+        ],
+        output_format: "png",
+        safety_tolerance: 2
+      };
+
+      // Make the API call
+      const response = await api.post('/api/myproduct/multi-image-list/generate/', payload);
+
+      if (response.data.error) {
+        toast.error(response.data.error);
+      }
+
+      if (response.data.output && response.data.output.length > 0) {
+        // Assuming we want to display the first generated image
+        setImageUrl(response.data.output[0]);
+        toast.success("Image generated successfully!");
+      } else {
+        toast.error("No images were generated");
+      }
+    } catch (err: any) {
+      console.error("Error generating image:", err);
+      toast.error(err.message || "Failed to generate image");
+    } finally {
       setIsGenerating(false);
-      toast.success("Image generated successfully!");
-    }, 3000);
+    }
   };
 
   return (
@@ -189,7 +219,7 @@ export default function Home(): React.ReactNode {
 
           {/* Ad preview and prompting */}
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 h-full min-h-[32rem] items-stretch">
-            {/* Image preview & prompting */}
+            {/* Image preview and prompting */}
             <div className="flex flex-col gap-2 flex-1">
               {/* Image preview */}
               <motion.div
@@ -343,7 +373,7 @@ export default function Home(): React.ReactNode {
                   </Button>
                 </div>
                 <ScriptTextArea
-                    characterLimit={400}
+                    characterLimit={700}
                     value={scriptText}
                     onChange={(value: string) => setScriptText(value)}
                 />
@@ -451,7 +481,7 @@ export default function Home(): React.ReactNode {
                             ease: "easeInOut",
                           }}
                       >
-                        Generating your personalized ad...
+                        Generating preview image. This may take a few seconds....
                       </motion.p>
                     </motion.div>
                 ) : (
@@ -538,7 +568,8 @@ export default function Home(): React.ReactNode {
 
             <GenerateVideoDialog
                 open={generateVideo}
-                onOpenChange={(open: boolean) => setGenerateVideo(open)}
+                onOpenChangeAction={(open: boolean) => setGenerateVideo(open)}
+                previewImage={previewImage}
             />
           </div>
         </div>

@@ -19,7 +19,7 @@ export const VideoPreview = ({ videoUrl, imageUrl, isGenerating }: VideoPreviewP
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="flex flex-col items-center justify-center w-full h-full p-8"
+                        className="flex flex-col items-center justify-center w-full h-full p-8 mx-auto"
                     >
                         <EnhancedLoader size="large" />
                         <motion.div

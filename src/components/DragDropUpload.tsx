@@ -62,7 +62,7 @@ export const DragDropUpload = ({
     };
 
     return (
-        <div className="flex flex-col items-center justify-center h-full p-8">
+        <div className="flex flex-col items-center justify-center h-full p-4">
             <motion.div
                 className={`relative border-2 border-dashed rounded-2xl p-8 text-center w-full max-w-lg transition-all duration-300 cursor-pointer ${
                     isDragOver
@@ -121,7 +121,7 @@ export const DragDropUpload = ({
 
                                 {/* Success indicator */}
                                 <motion.div
-                                    className="absolute top-4 right-4 bg-green-500 text-white rounded-full p-2"
+                                    className="absolute top-4 right-4 bg-green-500 text-white rounded-full py-2 px-4"
                                     initial={{ scale: 0 }}
                                     animate={{ scale: 1 }}
                                     transition={{ delay: 0.2, type: "spring" }}
@@ -182,7 +182,7 @@ export const DragDropUpload = ({
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -10 }}
-                            className="py-12"
+                            className="py-3"
                         >
                             <motion.div
                                 className="mb-8"
@@ -196,9 +196,9 @@ export const DragDropUpload = ({
                                 }}
                             >
                                 <div className="relative">
-                                    <Camera className="w-24 h-24 text-gray-400 mx-auto mb-4" />
+                                    <Camera className="w-20 h-20 text-gray-400 mx-auto mb-1" />
                                     <motion.div
-                                        className="absolute -top-2 -right-8 w-8 h-8 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center"
+                                        className="absolute -top-2 right-36 w-8 h-8 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center"
                                         animate={{
                                             scale: [1, 1.2, 1],
                                             opacity: [0.7, 1, 0.7],
@@ -214,8 +214,8 @@ export const DragDropUpload = ({
                                 </div>
                             </motion.div>
 
-                            <div className="space-y-4 text-gray-300">
-                                <h3 className="text-2xl font-semibold mb-3">
+                            <div className="space-y-2 text-gray-300">
+                                <h3 className="text-2xl font-semibold mb-2">
                                     Upload Your Avatar
                                 </h3>
                                 <p className="text-gray-400 text-base mb-6 max-w-sm mx-auto leading-relaxed">

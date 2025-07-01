@@ -31,7 +31,16 @@ export default function GenerateVideo() {
   const [scriptText, setScriptText] = useState<string>("");
   const [selectedModel, setSelectedModel] = useState<string>("");
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
-  const [taskId, setTaskId] = useState<string | null>(null);
+
+  interface ApiError extends Error {
+    response?: {
+      status?: number;
+      data?: {
+        error?: string;
+        error_details?: string;
+      };
+    };
+  }
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -56,7 +65,6 @@ export default function GenerateVideo() {
     }
   };
 
-
   const handleUploadClick = () => {
     fileInputRef.current?.click();
   };
@@ -68,7 +76,6 @@ export default function GenerateVideo() {
     }
   };
 
-  // Function to generate video
   const generateVideo = async () => {
     if (!scriptText) {
       toast.error("Please enter a prompt");
@@ -86,7 +93,6 @@ export default function GenerateVideo() {
     }
 
     setIsGenerating(true);
-    setTaskId(null);
 
     try {
       const csrfToken = Cookies.get("csrf_token");
@@ -127,23 +133,21 @@ export default function GenerateVideo() {
       });
 
       if (response.data && response.data.task_id) {
-        setTaskId(response.data.task_id);
         toast.success("Video generation started");
-        pollVideoStatus(response.data.task_id);
+        await pollVideoStatus(response.data.task_id);
       } else {
-        throw new Error("Invalid response from server");
+        toast.error("Invalid response from server");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error generating video:", error);
-      const errorMessage = error.response?.data?.error || error.message;
+      const errorMessage = (error as ApiError).response?.data?.error || (error as Error).message;
       toast.error(`Failed to generate video: ${errorMessage}`);
       setIsGenerating(false);
     }
   };
 
-  // Function to poll for video status
   const pollVideoStatus = async (taskId: string) => {
-    const RETRY_DELAY = 5000; // Check every 5 seconds instead of 3
+    const RETRY_DELAY = 5000;
 
     try {
       const csrfToken = Cookies.get("csrf_token");
@@ -179,7 +183,7 @@ export default function GenerateVideo() {
         case "PENDING":
           toast.info(`Generating video... (${status.toLowerCase()})`, {
             id: "video-generation-progress",
-            duration: 3000, // Longer visible duration
+            duration: 3000,
           });
           setTimeout(() => pollVideoStatus(taskId), RETRY_DELAY);
           break;
@@ -192,16 +196,15 @@ export default function GenerateVideo() {
 
         default:
           console.warn("Unusual status:", status);
-          // Continue polling for unexpected but non-failure statuses
           setTimeout(() => pollVideoStatus(taskId), RETRY_DELAY);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Polling error:", error);
+      const apiError = error as ApiError;
 
-      if (error.response?.status === 404) {
+      if (apiError.response?.status === 404) {
         toast.error("This generation session expired");
       } else {
-        // Temporary network issues - retry quietly
         console.log("Retrying after network error...");
         setTimeout(() => pollVideoStatus(taskId), RETRY_DELAY);
       }
