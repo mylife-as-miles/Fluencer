@@ -108,3 +108,7 @@ body {
     scrollbar-width: none; /* Firefox */
   }
 }
+/* For the Avatar Picker Dialog*/
+.avatar-group .avatar-item {
+  transition: transform 0.2s ease, z-index 0.2s ease;
+}

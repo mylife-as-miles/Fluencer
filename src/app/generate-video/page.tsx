@@ -279,14 +279,15 @@ export default function GenerateVideo() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.2 }}
                   >
-                    <div className="flex flex-row justify-between items-center">
+                    <div className="flex flex-col ">
                       <h2 className="text-xl font-bold">Character Image</h2>
+                      <p className="text-sm text-slate-300">
+                        It is recommended that your character is against a white or
+                        plain background for best results.
+                      </p>
                     </div>
 
-                    <p className="text-sm text-slate-300">
-                      It is recommended that your character is against a white or
-                      plain background for best results.
-                    </p>
+
 
                     <BeautifulUploadArea
                         imageUrl={imageUrl}
@@ -380,7 +381,7 @@ export default function GenerateVideo() {
             >
               <VideoPreview
                   videoUrl={videoUrl}
-                  imageUrl={imageUrl}
+                  imageUrl={imageUrl ? imageUrl : ""}
                   isGenerating={isGenerating}
               />
             </motion.div>

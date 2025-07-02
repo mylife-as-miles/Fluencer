@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   Dialog,
   DialogContent,
@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import api from "@/lib/api";
 import Cookies from "js-cookie";
+import  AvatarGroup from "@/components/ui/avatar-group";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import { X, ImageIcon, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -18,6 +19,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { EnhancedLoader } from "../LoadingAnimations";
 import { EmptyState } from "../EmptyState";
 import { DragDropUpload } from "../DragDropUpload";
+import Image from "next/image";
 
 interface Avatar {
   _id: string;
@@ -31,7 +33,6 @@ interface CustomAvatar {
   name: string;
   video_cover: string;
   base_video?: string;
-  [key: string]: any;
 }
 
 interface Character {
@@ -67,7 +68,6 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
                                                                  onConfirm,
                                                                }) => {
   const [activeSection, setActiveSection] = useState("realistic");
-  const [avatars, setAvatars] = useState<Avatar[]>([]);
   const [customAvatars, setCustomAvatars] = useState<CustomAvatar[]>([]);
   const [characters, setCharacters] = useState<Character[]>([]);
   const [avatarGroups, setAvatarGroups] = useState<AvatarGroup[]>([]);
@@ -80,7 +80,6 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
   const [uploading, setUploading] = useState(false);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
 
-  // Process avatars into groups
   const processAvatars = useCallback((avatars: Avatar[]) => {
     const groups: Record<string, AvatarGroup> = {};
 
@@ -105,11 +104,9 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
     return Object.values(groups).sort((a, b) => a.name.localeCompare(b.name));
   }, []);
 
-  // File upload handler using uploadToCloudinary
   const handleFileUpload = async (file: File) => {
     setUploading(true);
     try {
-      // Create a FileList from the single file to match the uploadToCloudinary signature
       const dt = new DataTransfer();
       dt.items.add(file);
       const fileList = dt.files;
@@ -123,15 +120,13 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
       setUploadedImage(urls[0]);
       setSelectedAvatar(urls[0]);
       toast.success("Avatar uploaded successfully!");
-    } catch (err: unknown) {
+    } catch (err) {
       toast.error("Avatar upload failed");
       console.error("Error uploading avatar:", err);
     } finally {
       setUploading(false);
     }
   };
-
-
 
   const handleDeleteUpload = () => {
     setUploadedImage(null);
@@ -148,21 +143,19 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
 
       try {
         if (activeSection === "realistic") {
-          const response = await api.post(
+          const response = await api.post<{ status: number; response: Avatar[] }>(
               "/api/avatar/fetch-avatar/",
               {},
               { headers: { "X-CSRFTOKEN": csrfToken } }
           );
 
-          if (response.data && response.data.status === 200 && Array.isArray(response.data.response)) {
-            setAvatars(response.data.response);
+          if (response.data?.status === 200 && Array.isArray(response.data.response)) {
             setAvatarGroups(processAvatars(response.data.response));
           } else {
-            setAvatars([]);
             setAvatarGroups([]);
           }
         } else if (activeSection === "custom") {
-          const response = await api.get(
+          const response = await api.get<CustomAvatar[]>(
               "/api/myavatar/list/",
               { headers: { "X-CSRFTOKEN": csrfToken } }
           );
@@ -173,7 +166,7 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
             setCustomAvatars([]);
           }
         } else if (activeSection === "character") {
-          const response = await api.get(
+          const response = await api.get<Character[]>(
               "/api/mycharacter/characters/",
               { headers: { "X-CSRFTOKEN": csrfToken } }
           );
@@ -187,7 +180,6 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
       } catch (error) {
         console.error("Error fetching avatars:", error);
         if (activeSection === "realistic") {
-          setAvatars([]);
           setAvatarGroups([]);
         } else if (activeSection === "custom") {
           setCustomAvatars([]);
@@ -324,42 +316,36 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
                               >
                                 <div className="relative aspect-square group">
                                   <div className="relative w-full h-[85%] overflow-hidden">
-                                    <img
+                                    <Image
                                         src={group.avatars[0].imageUrl}
                                         alt={group.name}
-                                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                        loading="lazy"
-                                        decoding="async"
+                                        fill
+                                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                                        unoptimized
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/30 to-transparent opacity-95 transition-opacity duration-300 group-hover:opacity-100" />
                                   </div>
 
-                                  {/* Style Indicators */}
-                                  <div className="absolute bottom-7 left-2 flex space-x-1 items-center">
-                                    {group.avatars.slice(0, 3).map((avatar, idx) => (
-                                        <div key={idx} className="relative w-4 h-4">
-                                          <img
-                                              src={avatar.imageUrl}
-                                              alt={`${group.name} style ${idx + 1}`}
-                                              className="w-full h-full object-cover rounded-full border border-gray-300/80"
-                                              loading="lazy"
-                                              decoding="async"
-                                          />
-                                          <div className="absolute inset-0 rounded-full border border-white/10" />
-                                        </div>
-                                    ))}
-                                    {group.count > 3 && (
-                                        <div className="text-[10px] bg-slate-700/90 rounded-full px-1 flex items-center justify-center border border-gray-300/50">
-                                          +{group.count - 3}
-                                        </div>
-                                    )}
-                                    <div className="ml-5 text-[10px] text-gray-300/90">
+                                  {/* Style Indicators - Replaced with AvatarGroup */}
+                                  <div className="absolute bottom-7 left-2 right-2 flex items-center gap-1">
+                                    <AvatarGroup
+                                        items={group.avatars.map((avatar, idx) => ({
+                                          id: idx,
+                                          name: `${group.name} Style ${idx + 1}`,
+                                          designation: "",
+                                          image: avatar.imageUrl
+                                        }))}
+                                        maxVisible={3}
+                                        size="xs"
+                                        className="justify-start"
+                                    />
+                                    <div className="text-[10px] text-gray-300/90 mt-1">
                                       {group.count} style{group.count !== 1 ? 's' : ''}
                                     </div>
                                   </div>
 
-                                  <div className="absolute bottom-0 left-0 right-0 px-2 pb-1">
-                                    <div className="font-medium text-sm text-white mt-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                                  <div className="absolute -bottom-1 left-0 right-0 px-2 pb-1 pt-4">
+                                    <div className="font-medium text-sm text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
                                       {group.name}
                                     </div>
                                   </div>
@@ -428,12 +414,12 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
                                   transition={{ delay: index * 0.1 }}
                               >
                                 <div className="relative aspect-square">
-                                  <img
+                                  <Image
                                       src={avatar.video_cover}
                                       alt={avatar.name}
-                                      className="w-full h-full object-cover"
-                                      loading="lazy"
-                                      decoding="async"
+                                      fill
+                                      className="object-cover"
+                                      unoptimized
                                   />
                                   <div className="absolute bottom-0 left-0 right-0 px-2 py-1 bg-black/60">
                                     <div className="font-medium text-white truncate">
@@ -495,10 +481,12 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
                                   transition={{ delay: index * 0.1 }}
                               >
                                 <div className="relative aspect-square">
-                                  <img
+                                  <Image
                                       src={character.image_url}
                                       alt={character.name}
-                                      className="w-full h-full object-cover"
+                                      fill
+                                      className="object-cover"
+                                      unoptimized
                                   />
                                   <div className="absolute bottom-0 left-0 right-0 px-2 py-1 bg-black/60">
                                     <div className="font-medium text-white truncate">
@@ -583,12 +571,13 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
                               animate={{ opacity: 1, y: 0 }}
                               transition={{ delay: idx * 0.1 }}
                           >
-                            <div className="aspect-square">
-                              <img
+                            <div className="aspect-square relative">
+                              <Image
                                   src={avatar.imageUrl}
                                   alt={`Style ${idx + 1}`}
-                                  className="w-full h-full object-cover"
-                                  loading="lazy"
+                                  fill
+                                  className="object-cover"
+                                  unoptimized
                               />
                             </div>
                             <div className="p-2 text-center text-sm">

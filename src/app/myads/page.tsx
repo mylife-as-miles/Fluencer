@@ -1,6 +1,6 @@
 "use client";
 
-import React, {  useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import { PlusIcon, ZapIcon, X, Download, Loader, Smartphone, Tablet, Laptop as LaptopMinimal, Expand } from "lucide-react";
 import AvatarPickerDialog from "@/components/MyAdsComponents/AvatarPickerDialog";
@@ -15,6 +15,7 @@ import { ImageUploadArea } from "@/components/MyAdsComponents/ImageUploadArea";
 import { AvatarUploadArea } from "@/components/MyAdsComponents/AvatarUploadArea";
 import { PulseLoader } from "@/components/LoadingAnimations";
 import api from "@/lib/api";
+import Image from "next/image";
 
 interface AspectRatioOption {
   label: string;
@@ -22,7 +23,17 @@ interface AspectRatioOption {
   icon: React.ReactNode;
 }
 
-export default function Home(): React.ReactNode {
+interface ApiError extends Error {
+  response?: {
+    status?: number;
+    data?: {
+      error?: string;
+      error_details?: string;
+    };
+  };
+}
+
+export default function MyAdsGenerator(): React.ReactNode {
   const [scriptText, setScriptText] = useState<string>("");
   const [avatarDialogOpen, setAvatarDialogOpen] = useState<boolean>(false);
   const [selectedAvatarUrl, setSelectedAvatarUrl] = useState<string | null>(null);
@@ -45,7 +56,7 @@ export default function Home(): React.ReactNode {
 
   const previewImage: string =
       imageUrl ||
-      "https://plus.unsplash.com/premium_photo-1682097578070-901d10cabc5b?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8d3Jpc3R3YXRjaHxlbnwwfHwwfHx8MA%3D%3D";
+      "https://images.unsplash.com/photo-1698612059359-c68a1015b69f?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTF8fEFuJTIwaW1hZ2UlMjBvZiUyMGElMjBtYW4lMjBhZHZlcnRpc2luZyUyMGElMjB3YXRjaHxlbnwwfHwwfHx8MA%3D%3D";
 
   const aspectRatioOptions: AspectRatioOption[] = [
     {
@@ -145,9 +156,10 @@ export default function Home(): React.ReactNode {
       } else {
         toast.error("No images were generated");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error generating image:", err);
-      toast.error(err.message || "Failed to generate image");
+      const error = err as ApiError;
+      toast.error(error.message || "Failed to generate image");
     } finally {
       setIsGenerating(false);
     }
@@ -243,10 +255,13 @@ export default function Home(): React.ReactNode {
                             animate={{ opacity: 1, scale: 1 }}
                             className="relative w-full h-full"
                         >
-                          <img
+                          <Image
                               src={selectedAvatarUrl}
                               alt="Selected Avatar"
                               className="w-full h-full object-cover"
+                              width={128}
+                              height={128}
+                              unoptimized
                           />
                           <motion.button
                               className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1"
@@ -308,10 +323,13 @@ export default function Home(): React.ReactNode {
                                   animate={{ opacity: 1, scale: 1 }}
                                   className="relative w-full h-full"
                               >
-                                <img
+                                <Image
                                     src={url}
                                     alt={`Uploaded ${idx + 1}`}
                                     className="w-full h-full object-cover"
+                                    width={128}
+                                    height={128}
+                                    unoptimized
                                 />
                                 <motion.button
                                     className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1"
@@ -485,15 +503,21 @@ export default function Home(): React.ReactNode {
                       </motion.p>
                     </motion.div>
                 ) : (
-                    <motion.img
+                    <motion.div
                         key={previewImage}
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ type: "spring", stiffness: 100 }}
-                        src={previewImage}
-                        alt="Preview"
-                        className="max-h-full w-[70%] rounded shadow"
-                    />
+                        className="relative w-[70%] h-full"
+                    >
+                      <Image
+                          src={previewImage}
+                          alt="Preview"
+                          className="max-h-full rounded shadow object-contain"
+                          fill
+                          unoptimized
+                      />
+                    </motion.div>
                 )}
               </AnimatePresence>
 
@@ -533,23 +557,28 @@ export default function Home(): React.ReactNode {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
+                        onClick={handleCloseExpand}
                     >
                       <motion.div
-                          className="relative"
+                          className="relative w-full h-full max-w-[90vw] max-h-[90vh]"
                           initial={{ scale: 0.9 }}
                           animate={{ scale: 1 }}
+                          onClick={(e) => e.stopPropagation()}
                       >
-                        <img
+                        <Image
                             src={previewImage}
                             alt="Expanded Preview"
-                            className="max-h-[80vh] max-w-[90vw] rounded"
+                            className="object-contain"
+                            fill
+                            unoptimized
+                            priority
                         />
                         <button
-                            className="absolute top-2 right-2 bg-white rounded-full p-2 shadow"
+                            className="absolute top-4 right-4 bg-white rounded-full p-2 shadow hover:bg-gray-200 z-10"
                             onClick={handleCloseExpand}
                             title="Close"
                         >
-                          <X className="w-5 h-5 text-slate-800" />
+                          <X className="w-6 h-6 text-slate-800" />
                         </button>
                       </motion.div>
                     </motion.div>

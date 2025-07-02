@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Camera } from 'lucide-react';
+import Image from 'next/image';
 
 interface AvatarUploadAreaProps {
     selectedAvatarUrl: string | null;
@@ -34,10 +35,12 @@ export const AvatarUploadArea = ({
                         animate={{ opacity: 1, scale: 1 }}
                         className="relative w-full h-full group"
                     >
-                        <img
+                        <Image
                             src={selectedAvatarUrl}
                             alt="Selected Avatar"
-                            className="w-full h-full object-cover rounded-xl"
+                            fill
+                            className="object-cover rounded-xl"
+                            unoptimized={true} // Remove this if you want Next.js to optimize the image
                         />
 
                         {/* Success indicator */}

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Upload, Trash2, Camera, Sparkles, FileImage } from 'lucide-react';
 import { toast } from 'sonner';
 import { EnhancedLoader } from './LoadingAnimations';
+import Image from 'next/image';
 
 interface DragDropUploadProps {
     onFileSelect: (file: File) => void;
@@ -113,11 +114,15 @@ export const DragDropUpload = ({
                             className="relative"
                         >
                             <div className="relative group">
-                                <img
-                                    src={uploadedImage}
-                                    alt="Uploaded avatar"
-                                    className="w-full h-64 object-cover rounded-xl mb-4"
-                                />
+                                <div className="w-full h-64 relative rounded-xl mb-4 overflow-hidden">
+                                    <Image
+                                        src={uploadedImage}
+                                        alt="Uploaded avatar"
+                                        fill
+                                        className="object-cover"
+                                        unoptimized // Remove this if you want Next.js to optimize the image
+                                    />
+                                </div>
 
                                 {/* Success indicator */}
                                 <motion.div
@@ -232,20 +237,20 @@ export const DragDropUpload = ({
                                 </motion.div>
 
                                 <div className="flex items-center justify-center gap-6 mt-6 text-sm text-gray-500">
-                  <span className="flex items-center gap-1">
-                    <FileImage className="w-4 h-4" />
-                    JPG
-                  </span>
+                                    <span className="flex items-center gap-1">
+                                        <FileImage className="w-4 h-4" />
+                                        JPG
+                                    </span>
                                     <span>•</span>
                                     <span className="flex items-center gap-1">
-                    <FileImage className="w-4 h-4" />
-                    PNG
-                  </span>
+                                        <FileImage className="w-4 h-4" />
+                                        PNG
+                                    </span>
                                     <span>•</span>
                                     <span className="flex items-center gap-1">
-                    <FileImage className="w-4 h-4" />
-                    WebP
-                  </span>
+                                        <FileImage className="w-4 h-4" />
+                                        WebP
+                                    </span>
                                 </div>
                                 <p className="text-xs text-gray-600 mt-2">
                                     Maximum file size: 10MB

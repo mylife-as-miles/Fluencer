@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Loader, Sparkles } from 'lucide-react';
+import { Loader} from 'lucide-react';
 
 interface LoaderProps {
     size?: "small" | "default" | "large";
@@ -23,7 +23,7 @@ export const EnhancedLoader = ({ variant = "spinner", size = "default", classNam
 
     if (variant === "dots") {
         return (
-            <div className={`flex space-x-2 ${className}`}>
+            <div className={`flex space-x-2 ${className} items-center justify-center `}>
                 {[0, 1, 2].map((i) => (
                     <motion.div
                         key={i}
@@ -46,7 +46,7 @@ export const EnhancedLoader = ({ variant = "spinner", size = "default", classNam
 
     if (variant === "wave") {
         return (
-            <div className={`flex space-x-1 ${className}`}>
+            <div className={`flex space-x-1 ${className} items-center justify-center`}>
                 {[0, 1, 2, 3, 4].map((i) => (
                     <motion.div
                         key={i}
@@ -69,7 +69,7 @@ export const EnhancedLoader = ({ variant = "spinner", size = "default", classNam
     if (variant === "pulse") {
         return (
             <motion.div
-                className={`relative ${className}`}
+                className={`relative ${className} items-center justify-center`}
                 animate={{
                     scale: [1, 1.2, 1],
                 }}

@@ -1,7 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Upload, X, Camera, Sparkles } from 'lucide-react';
 import { EnhancedLoader } from '../LoadingAnimations';
+import Image from 'next/image';
 
 interface BeautifulUploadAreaProps {
     imageUrl: string | null;
@@ -58,7 +59,7 @@ export const BeautifulUploadArea = ({
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.8 }}
-                        className="flex flex-col items-center justify-center w-full h-full"
+                        className="flex flex-col items-center justify-center w-full h-full mx-auto"
                     >
                         <EnhancedLoader size="large" />
                         <motion.div
@@ -84,10 +85,12 @@ export const BeautifulUploadArea = ({
                         exit={{ opacity: 0, scale: 0.9 }}
                         className="relative w-full h-full group"
                     >
-                        <img
+                        <Image
                             src={imageUrl}
                             alt="Character Image"
-                            className="w-full h-full object-cover rounded-2xl"
+                            fill
+                            className="object-cover rounded-2xl"
+                            unoptimized={true} // Remove this if you want Next.js to optimize the image
                         />
 
                         {/* Gradient overlay */}
@@ -148,7 +151,7 @@ export const BeautifulUploadArea = ({
                     >
                         {/* Animated camera icon */}
                         <motion.div
-                            className="relative mb-6"
+                            className="relative mb-2"
                             animate={{
                                 y: [0, -10, 0],
                             }}
@@ -177,22 +180,13 @@ export const BeautifulUploadArea = ({
                             </div>
                         </motion.div>
 
-                        <div className="text-center space-y-3">
+                        <div className="text-center space-y-2">
                             <h3 className="text-xl font-semibold text-white mb-2">
                                 Upload Character Image
                             </h3>
                             <p className="text-gray-400 text-sm max-w-xs">
                                 Drag and drop your image here, or click to browse
                             </p>
-
-                            <motion.div
-                                className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-3 rounded-xl font-medium mt-4"
-                                whileHover={{ scale: 1.05, boxShadow: "0 10px 25px rgba(139, 92, 246, 0.3)" }}
-                                whileTap={{ scale: 0.95 }}
-                            >
-                                <Upload className="w-4 h-4" />
-                                Choose File
-                            </motion.div>
 
                             <div className="flex items-center justify-center gap-4 mt-4 text-xs text-gray-500">
                                 <span>JPG</span>

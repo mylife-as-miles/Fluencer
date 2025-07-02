@@ -15,12 +15,19 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
-import {EmptyState} from "@/components/EmptyState";
+import { EmptyState } from "@/components/EmptyState";
+import Image from "next/image";
 
 interface GenerateVideoDialogProps {
   open: boolean;
   onOpenChangeAction: (open: boolean) => void;
   previewImage: string;
+}
+
+interface GeneratedVideo {
+  id: string;
+  url: string;
+  createdAt: string;
 }
 
 export function GenerateVideoDialog({
@@ -31,9 +38,7 @@ export function GenerateVideoDialog({
   const [activeTab, setActiveTab] = useState<"generate" | "results">("generate");
   const [scriptText, setScriptText] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
-  const [generatedVideos, setGeneratedVideos] = useState<
-      Array<{ id: string; url: string; createdAt: string }>
-  >([]);
+  const [generatedVideos, setGeneratedVideos] = useState<GeneratedVideo[]>([]);
   const [currentTaskId, setCurrentTaskId] = useState<string | null>(null);
   const [showWarning, setShowWarning] = useState(false);
 
@@ -114,9 +119,10 @@ export function GenerateVideoDialog({
       } else {
         toast.error("Invalid response from server");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error generating video:", error);
-      toast.error(`Failed to generate video: ${error.message}`);
+      const errorMessage = error instanceof Error ? error.message : "Failed to generate video";
+      toast.error(errorMessage);
       setIsGenerating(false);
     }
   };
@@ -185,10 +191,13 @@ export function GenerateVideoDialog({
                   <div className="space-y-2">
                     <h3 className="text-lg font-medium">Reference Image</h3>
                     <div className="border rounded-lg overflow-hidden">
-                      <img
+                      <Image
                           src={previewImage}
                           alt="Reference"
+                          width={800}
+                          height={400}
                           className="w-full h-auto max-h-64 object-contain"
+                          unoptimized
                       />
                     </div>
                   </div>
@@ -215,7 +224,7 @@ export function GenerateVideoDialog({
                       <EmptyState
                           icon={VideoIcon}
                           title="There are no generated videos yet"
-                          description="You haven't generated any videos yet. Generate a video to view it here."
+                          description="You haven&apos;t generated any videos yet. Generate a video to view it here."
                           action={
                             <motion.button
                                 className="mt-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-3 rounded-xl font-medium"
@@ -267,13 +276,13 @@ export function GenerateVideoDialog({
           <DialogContent className="max-w-md bg-gradient-to-br from-slate-800 to-[rgb(17,18,21)] via-[#111215] text-white border-brand-border">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <AlertCircle  />
+                <AlertCircle />
                 Important Notice
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <p>
-                Video generation is a one-time process. You won't be able to regenerate
+                Video generation is a one-time process. You won&apos;t be able to regenerate
                 this exact video again.
               </p>
               <p className="font-medium">
