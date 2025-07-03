@@ -54,7 +54,8 @@ export default function MyCharacterPage() {
       "Minimax Image 01": "/api/mycharacter/character/minimax/",
       "Recraft V3": "/api/mycharacter/character/recraft/",
     };
-    const endpoint = modelEndpointMap[data.model] || "/api/mycharacter/character/flux/";
+    const endpoint =
+      modelEndpointMap[data.model] || "/api/mycharacter/character/flux/";
     setDraft(data);
     try {
       const response = await api.post(
