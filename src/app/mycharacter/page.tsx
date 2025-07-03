@@ -45,17 +45,16 @@ export default function MyCharacterPage() {
       return;
     }
     startLoading();
-    let endpoint = "/api/mycharacter/character/flux/";
-    if (data.model === "Stable Diffusion")
-      endpoint = "/api/mycharacter/character/gpt-image/";
-    else if (data.model === "Midjourney")
-      endpoint = "/api/mycharacter/character/ideogram/";
-    else if (data.model === "Imagen")
-      endpoint = "/api/mycharacter/character/imagen/";
-    else if (data.model === "Minimax")
-      endpoint = "/api/mycharacter/character/minimax/";
-    else if (data.model === "Recraft")
-      endpoint = "/api/mycharacter/character/recraft/";
+    // Map UI model names to API endpoints
+    const modelEndpointMap: Record<string, string> = {
+      "Flux 1.1 Pro Ultra": "/api/mycharacter/character/flux/",
+      "OpenAI Image 1": "/api/mycharacter/character/gpt-image/",
+      "Ideogram V3 Quality": "/api/mycharacter/character/ideogram/",
+      "Imagen 4": "/api/mycharacter/character/imagen/",
+      "Minimax Image 01": "/api/mycharacter/character/minimax/",
+      "Recraft V3": "/api/mycharacter/character/recraft/",
+    };
+    const endpoint = modelEndpointMap[data.model] || "/api/mycharacter/character/flux/";
     setDraft(data);
     try {
       const response = await api.post(
