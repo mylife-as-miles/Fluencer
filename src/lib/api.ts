@@ -27,8 +27,9 @@ api.interceptors.request.use(
           });
           const { access, expires_in } = res.data || {};
           if (access && expires_in) {
+            // Use maxAge for precise control (expires_in is in seconds)
             Cookies.set("access_token", access, {
-              expires: expires_in / 86400,
+              maxAge: expires_in,
             });
             const newExpiry = Date.now() + expires_in * 1000;
             Cookies.set("access_token_expiry", newExpiry.toString(), {
@@ -40,7 +41,7 @@ api.interceptors.request.use(
             throw new Error("Invalid refresh response");
           }
         } catch {
-          // If refresh fails, clear tokens and redirect to login
+          // If refresh fails, clear tokens and redirect to login, then prevent further API calls
           const clearAccessToken = useAuthStore.getState().clearAccessToken;
           clearAccessToken();
           Cookies.remove("access_token");
@@ -49,6 +50,8 @@ api.interceptors.request.use(
           if (typeof window !== "undefined") {
             window.location.href = "/login";
           }
+          // Prevent request from proceeding with invalid credentials
+          throw new Error("Token refresh failed; redirected to login.");
         }
       }
     } else if (accessToken && config.headers) {
