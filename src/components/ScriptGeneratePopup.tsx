@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -8,7 +8,7 @@ import {
   AlertDialogTitle,
   AlertDialogFooter,
   AlertDialogCancel,
-  AlertDialogAction,
+  // AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -27,19 +27,32 @@ import api from "@/lib/api";
 interface ScriptGeneratePopupProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  initialPrompt?: string;
+  onUseScript?: (script: string) => void; // callback for using script
 }
 
 const ScriptGeneratePopup: React.FC<ScriptGeneratePopupProps> = ({
   open,
   onOpenChange,
+  initialPrompt = "",
+  onUseScript,
 }) => {
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(initialPrompt);
   const [showOptional, setShowOptional] = useState(false);
   const [duration, setDuration] = useState("30s");
   const sourceTypes = ["Website", "Article", "Book", "Video"];
   const [sources, setSources] = useState<{ type: string; url: string }[]>([]);
   const [newSourceType, setNewSourceType] = useState(sourceTypes[0]);
   const [newSourceUrl, setNewSourceUrl] = useState("");
+  const [generatedScript, setGeneratedScript] = useState<string | null>(null);
+
+  // Sync prompt with initialPrompt when popup is opened
+  useEffect(() => {
+    if (open) {
+      setPrompt(initialPrompt);
+      setGeneratedScript(null);
+    }
+  }, [open, initialPrompt]);
 
   const handleGenerate = async () => {
     const csrfToken = Cookies.get("csrf_token");
@@ -60,8 +73,8 @@ const ScriptGeneratePopup: React.FC<ScriptGeneratePopupProps> = ({
         }
       );
       if (response.status === 200) {
-        console.log("Generated script:", response.data.script);
-        onOpenChange(false);
+        setGeneratedScript(response.data.script);
+        setPrompt(response.data.script);
       } else {
         console.error("Script generation error:", response.data);
         toast.error("Script generation failed.");
@@ -70,6 +83,22 @@ const ScriptGeneratePopup: React.FC<ScriptGeneratePopupProps> = ({
       console.error("Network or server error:", err);
       toast.error("Script generation failed.");
     }
+  };
+
+  const handleClearGenerated = () => {
+    setGeneratedScript(null);
+    setPrompt(initialPrompt);
+  };
+
+  const handleUseScript = () => {
+    if (!generatedScript || !onUseScript) return;
+    // Remove all [ ... ] parts
+    const cleaned = generatedScript
+      .replace(/\[[^\]]*\]/g, "") // Remove [ ... ] blocks, no 's' flag
+      .replace(/\n{2,}/g, "\n\n")
+      .trim();
+    onUseScript(cleaned);
+    onOpenChange(false);
   };
 
   const addSource = () => {
@@ -95,14 +124,24 @@ const ScriptGeneratePopup: React.FC<ScriptGeneratePopupProps> = ({
             </AlertDialogCancel>
           </span>
         </AlertDialogHeader>
-        <div className="flex flex-col gap-4 my-4">
+        <div className="flex flex-col gap-4 my-4 relative">
           <textarea
             className="w-full p-2 bg-transparent rounded-md h-32 ring-1 ring-brand-border focus:outline-none"
-            placeholder="Enter your prompt for your video script, e.g. create a video of the
-            life of Cleopatra"
+            placeholder="Enter your prompt for your video script, e.g. create a video of the\nlife of Cleopatra"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
+            disabled={!!generatedScript}
           />
+          {generatedScript && (
+            <button
+              type="button"
+              className="absolute top-2 right-2 text-white/60 hover:text-white bg-slate-700 rounded-full p-1"
+              title="Clear generated script"
+              onClick={handleClearGenerated}
+            >
+              <FaX />
+            </button>
+          )}
           <div className="flex">
             <div className="border-t border-slate-600 pt-4">
               <button
@@ -157,9 +196,9 @@ const ScriptGeneratePopup: React.FC<ScriptGeneratePopupProps> = ({
               Additional knowledge
             </span>
             {/* New source input row */}
-            <div className="flex gap-2 mt-2">
+            <div className="flex gap-2 mt-2 w-full">
               <Select value={newSourceType} onValueChange={setNewSourceType}>
-                <SelectTrigger>
+                <SelectTrigger className="w-1/3 min-w-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -172,13 +211,13 @@ const ScriptGeneratePopup: React.FC<ScriptGeneratePopupProps> = ({
               </Select>
               <Input
                 placeholder="Add your URL here"
-                className="flex-1 bg-transparent ring-1 ring-brand-border focus:outline-none"
+                className="flex-1 w-1/3 min-w-0 bg-transparent ring-1 ring-brand-border focus:outline-none"
                 value={newSourceUrl}
                 onChange={(e) => setNewSourceUrl(e.target.value)}
               />
               <button
                 type="button"
-                className="text-sm font-semibold text-slate-200"
+                className="text-sm font-semibold text-slate-200 w-1/3 min-w-0"
                 onClick={addSource}
               >
                 + Add Source
@@ -207,9 +246,26 @@ const ScriptGeneratePopup: React.FC<ScriptGeneratePopupProps> = ({
           </div>
         </div>
         <AlertDialogFooter className="flex justify-end gap-2">
-          <AlertDialogAction onClick={handleGenerate}>
+          <button
+            type="button"
+            className="px-4 py-2 rounded bg-brand-accent-blue text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover:bg-brand-accent-blue/80"
+            onClick={handleGenerate}
+            disabled={!!generatedScript}
+          >
             Generate Script
-          </AlertDialogAction>
+          </button>
+          <button
+            type="button"
+            className={`px-4 py-2 rounded bg-brand-accent-blue text-white font-semibold ${
+              !generatedScript
+                ? "opacity-50 cursor-not-allowed"
+                : "hover:bg-brand-accent-blue/80"
+            }`}
+            onClick={handleUseScript}
+            disabled={!generatedScript}
+          >
+            Use Script
+          </button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

@@ -1,74 +1,94 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { TfiInfoAlt } from "react-icons/tfi";
-import {
-  HoverCard,
-  HoverCardTrigger,
-  HoverCardContent,
-} from "@/components/ui/hover-card";
+import React, { useEffect } from "react";
 
 interface PromptTextAreaProps {
-  characterLimit: number;
-  value: string;
-  onChange: (value: string) => void;
-  minCharacters?: number;
+  age: string;
+  onAgeChange: (value: string) => void;
+  moreDetails: string;
+  onMoreDetailsChange: (value: string) => void;
+  output: string;
+  onOutputChange: (value: string) => void;
+  background: string;
+  onBackgroundChange: (value: string) => void;
+  onPromptChange: (prompt: string) => void;
 }
 
-const PromptTextArea: React.FC<PromptTextAreaProps> = ({
-  characterLimit,
-  value,
-  onChange,
-  minCharacters = 10,
-}) => {
-  const [isBelowMin, setIsBelowMin] = useState(false);
-
+const PromptTextArea = ({
+  age,
+  onAgeChange,
+  moreDetails,
+  onMoreDetailsChange,
+  output,
+  onOutputChange,
+  background,
+  onBackgroundChange,
+  onPromptChange,
+}: PromptTextAreaProps) => {
+  // Concatenate all fields into a single prompt
   useEffect(() => {
-    setIsBelowMin(value.length > 0 && value.length < minCharacters);
-  }, [value, minCharacters]);
-
-  const isOverLimit = value.length >= characterLimit;
-
-  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const newValue = e.target.value;
-    if (newValue.length <= characterLimit) {
-      onChange(newValue);
-    }
-  };
+    const prompt = [age, moreDetails, output, background]
+      .filter((s) => s && s.trim().length > 0)
+      .join(", ");
+    onPromptChange(prompt);
+  }, [age, moreDetails, output, background, onPromptChange]);
 
   return (
-    <div className="relative w-full">
-      <textarea
-        className={`bg-brand-input-background text-brand-text-primary w-full rounded-2xl h-64 p-4 focus:outline-none ${
-          isOverLimit ? "border-2 border-red-500" : ""
-        } ${isBelowMin ? "border-2 border-yellow-500" : ""}`}
-        value={value}
-        onChange={handleChange}
-        placeholder="Enter your prompt here..."
-      />
-
-      <div className="absolute bottom-2 left-2 flex items-center gap-2">
-        <HoverCard>
-          <HoverCardTrigger>
-            <TfiInfoAlt className="cursor-pointer" />
-          </HoverCardTrigger>
-          <HoverCardContent className="bg-brand-background text-white text-xs">
-            Min {minCharacters}, Max {characterLimit} chars
-          </HoverCardContent>
-        </HoverCard>
-        {isBelowMin && (
-          <span className="text-yellow-500 text-xs">
-            Minimum {minCharacters} characters required.
-          </span>
-        )}
+    <div className="w-full flex flex-col gap-6">
+      {/* Age selector */}
+      <div>
+        <label className="block text-sm font-medium text-brand-text-primary mb-1">
+          Age
+        </label>
+        <select
+          className="bg-brand-input-background text-brand-text-primary w-full rounded-2xl p-4 focus:outline-none"
+          value={age}
+          onChange={(e) => onAgeChange(e.target.value)}
+        >
+          <option value="">Select age</option>
+          <option value="Young Adult">Young Adult</option>
+          <option value="Adult">Adult</option>
+          <option value="Senior">Senior</option>
+        </select>
       </div>
 
-      <div
-        className={`absolute bottom-2 right-2 text-sm font-bold ${
-          isOverLimit ? "text-red-500" : "text-white"
-        } ${isBelowMin ? "text-yellow-500" : ""}`}
-      >
-        {value.length} / {characterLimit}
+      {/* More Details textarea */}
+      <div>
+        <label className="block text-sm font-medium text-brand-text-primary mb-1">
+          More Details
+        </label>
+        <textarea
+          className="bg-brand-input-background text-brand-text-primary w-full rounded-2xl h-24 p-4 focus:outline-none"
+          value={moreDetails}
+          onChange={(e) => onMoreDetailsChange(e.target.value)}
+          placeholder="E.g. Latina, doctor, light skin, etc."
+        />
+      </div>
+
+      {/* Output textarea */}
+      <div>
+        <label className="block text-sm font-medium text-brand-text-primary mb-1">
+          Output
+        </label>
+        <textarea
+          className="bg-brand-input-background text-brand-text-primary w-full rounded-2xl h-24 p-4 focus:outline-none"
+          value={output}
+          onChange={(e) => onOutputChange(e.target.value)}
+          placeholder="E.g. Doctor's gown with stethoscope"
+        />
+      </div>
+
+      {/* Background textarea */}
+      <div>
+        <label className="block text-sm font-medium text-brand-text-primary mb-1">
+          Background
+        </label>
+        <textarea
+          className="bg-brand-input-background text-brand-text-primary w-full rounded-2xl h-24 p-4 focus:outline-none"
+          value={background}
+          onChange={(e) => onBackgroundChange(e.target.value)}
+          placeholder="E.g. busy palace background or white clinical background"
+        />
       </div>
     </div>
   );

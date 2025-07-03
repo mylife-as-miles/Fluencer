@@ -1,6 +1,6 @@
-import React from "react";
-import PromptTextArea from "./PromptTextArea";
+import React, { useState } from "react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { MdCropPortrait, MdCropLandscape, MdCropSquare } from "react-icons/md";
 import {
   Select,
   SelectTrigger,
@@ -9,141 +9,229 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { FaSpinner } from "react-icons/fa6";
+import { FaSpinner, FaCoins, FaEye } from "react-icons/fa6";
+import { toast } from "sonner";
 
 // Controlled props for the prompt section
 interface PromptSectionProps {
-  prompt: string;
-  setPrompt: (value: string) => void;
-  refImage: File | null;
-  setRefImage: (file: File | null) => void;
-  aspectRatio: string;
-  setAspectRatio: (value: string) => void;
-  model: string;
-  setModel: (value: string) => void;
-  styleValue: string;
-  setStyleValue: (value: string) => void;
-  numImages: string;
-  setNumImages: (value: string) => void;
-  onGenerate: () => void;
+  onGenerate: (data: {
+    name: string;
+    prompt: string;
+    aspect_ratio: string;
+    model: string;
+  }) => void;
   isLoading: boolean;
+  previews: string[];
+  showPopup: boolean;
+  onViewPreviews: () => void;
 }
 
 const PromptSection: React.FC<PromptSectionProps> = ({
-  prompt,
-  setPrompt,
-  refImage,
-  setRefImage,
-  aspectRatio,
-  setAspectRatio,
-  model,
-  setModel,
-  styleValue,
-  setStyleValue,
-  numImages,
-  setNumImages,
   onGenerate,
   isLoading,
+  previews,
+  showPopup,
+  onViewPreviews,
 }) => {
+  // New inputs for building prompt
+  const [name, setName] = useState("");
+  const [age, setAge] = useState("");
+  const [moreDetails, setMoreDetails] = useState("");
+  const [output, setOutput] = useState("");
+  const [background, setBackground] = useState("");
+  const [aspectRatio, setAspectRatio] = useState("9:16");
+  const modelOptions = [
+    "Flux 1.1 Pro Ultra",
+    "OpenAI Image 1",
+    "Ideogram V3 Quality",
+    "Imagen 4",
+    "Minimax Image 01",
+    "Recraft V3",
+  ];
+  const [model, setModel] = useState(modelOptions[0]);
   const aspectOptions = ["9:16", "16:9", "1:1"];
-  const modelOptions = ["Flux 40", "Stable Diffusion", "Midjourney"];
-  const styleOptions = ["Realistic", "Cartoon", "3D"];
-  const countOptions = ["1", "2", "3", "4", "5"];
-
-  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setRefImage(e.target.files?.[0] ?? null);
-  };
 
   return (
-    <div className="w-full md:w-2/5 bg-inherit text-white h-full mb-10 md:mb-0 md:border-t-[1px] md:border-r-[1px] border-[1px] md:border-l-0 md:border-b-0 border-brand-border p-5 rounded-2xl">
-      <PromptTextArea
-        characterLimit={500}
-        value={prompt}
-        onChange={setPrompt}
-        minCharacters={10}
-      />
-      <div className="mt-4 text-center">
-        <label
-          htmlFor="ref-upload"
-          className="inline-block px-4 py-2 border border-brand-border rounded-md cursor-pointer text-sm"
-        >
-          Or upload reference image
-        </label>
-        <input
-          id="ref-upload"
-          type="file"
-          accept="image/*"
-          onChange={onFileChange}
-          className="hidden"
-        />
-        {refImage && (
-          <p className="text-sm text-slate-300 mt-2">
-            Selected: {refImage.name}
-          </p>
-        )}
+    <div className="w-full md:w-2/5 bg-dark-gradient text-white h-full rounded-lg p-8 space-y-6 border border-blue-950/80">
+      <h2 className="text-2xl font-bold text-white">Create New Character</h2>
+      <p className="text-sm text-gray-300">
+        Describe your character&apos;s appearance and style to generate an image.
+      </p>
+
+      <div className="border border-brand-border p-3 rounded-lg space-y-4">
+        <h3 className="text-lg font-semibold text-white">Character Details</h3>
+        {/* Name input */}
+        <div>
+          <label className="block text-sm font-medium text-brand-text-primary mb-1">
+            Name
+          </label>
+          <input
+            type="text"
+            className="w-full bg-transparent px-3 py-2 text-sm border border-brand-border rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:ring-0"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="E.g. Alex"
+          />
+        </div>
+
+        {/* Age selector */}
+        <div>
+          <label className="block text-sm font-medium text-brand-text-primary mb-1">
+            Age
+          </label>
+          <Select value={age} onValueChange={setAge}>
+            <SelectTrigger className="w-full border-brand-border border bg-transparent">
+              <SelectValue placeholder="Select age" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Young Adult">Young Adult</SelectItem>
+              <SelectItem value="Adult">Adult</SelectItem>
+              <SelectItem value="Senior">Senior</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* More Details textarea */}
+        <div>
+          <label className="block text-sm font-medium text-brand-text-primary mb-1">
+            More Details
+          </label>
+          <textarea
+            className="w-full bg-transparent px-3 py-2 text-sm border border-brand-border rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:ring-0"
+            value={moreDetails}
+            onChange={(e) => setMoreDetails(e.target.value)}
+            placeholder="E.g. Tall, athletic, wearing a suit"
+            rows={2}
+          />
+        </div>
+
+        {/* Output textarea */}
+        <div>
+          <label className="block text-sm font-medium text-brand-text-primary mb-1">
+            Style
+          </label>
+          <textarea
+            className="w-full bg-transparent px-3 py-2 text-sm border border-brand-border rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:ring-0"
+            value={output}
+            onChange={(e) => setOutput(e.target.value)}
+            placeholder="E.g. A portrait of a man"
+            rows={2}
+          />
+        </div>
+
+        {/* Background textarea */}
+        <div>
+          <label className="block text-sm font-medium text-brand-text-primary mb-1">
+            Background
+          </label>
+          <textarea
+            className="w-full bg-transparent px-3 py-2 text-sm border border-brand-border rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:ring-0"
+            value={background}
+            onChange={(e) => setBackground(e.target.value)}
+            placeholder="E.g. In a futuristic city"
+            rows={2}
+          />
+        </div>
       </div>
-      <div className="mt-4">
+
+      {/* Aspect Ratio selector */}
+      <div className="border border-brand-border p-3 rounded-lg">
+        <h3 className="text-lg font-semibold text-white mb-2">Aspect Ratio</h3>
         <RadioGroup
           value={aspectRatio}
           onValueChange={setAspectRatio}
-          className="flex gap-2"
+          className="flex gap-4"
         >
           {aspectOptions.map((opt) => (
-            <div key={opt} className="flex items-center gap-1">
-              <RadioGroupItem value={opt} id={`asp-${opt}`} />
-              <label htmlFor={`asp-${opt}`} className="text-sm">
-                {opt}
-              </label>
-            </div>
+            <label
+              key={opt}
+              htmlFor={`asp-${opt}`}
+              className={`cursor-pointer flex items-center gap-2 p-3 rounded-lg border w-full justify-center ${
+                aspectRatio === opt
+                  ? "bg-slate-700 border-slate-600"
+                  : "bg-transparent border-brand-border"
+              }`}
+            >
+              <RadioGroupItem
+                value={opt}
+                id={`asp-${opt}`}
+                className="border-slate-400 text-purple-400"
+              />
+              {opt === "9:16" && <MdCropPortrait size={24} />}
+              {opt === "16:9" && <MdCropLandscape size={24} />}
+              {opt === "1:1" && <MdCropSquare size={24} />}
+              <span className="text-sm">{opt}</span>
+            </label>
           ))}
         </RadioGroup>
       </div>
-      <div className="mt-4 space-y-2">
-        <Select value={model} onValueChange={setModel}>
-          <SelectTrigger>
-            <SelectValue placeholder="Image Model" />
-          </SelectTrigger>
-          <SelectContent>
-            {modelOptions.map((m) => (
-              <SelectItem key={m} value={m}>
-                {m}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={styleValue} onValueChange={setStyleValue}>
-          <SelectTrigger>
-            <SelectValue placeholder="Style" />
-          </SelectTrigger>
-          <SelectContent>
-            {styleOptions.map((s) => (
-              <SelectItem key={s} value={s}>
-                {s}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={numImages} onValueChange={setNumImages}>
-          <SelectTrigger>
-            <SelectValue placeholder="# of Images" />
-          </SelectTrigger>
-          <SelectContent>
-            {countOptions.map((c) => (
-              <SelectItem key={c} value={c}>
-                {c}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+
+      {/* Model selector */}
+      <Select value={model} onValueChange={setModel}>
+        <SelectTrigger className="w-full border-brand-border border bg-transparent">
+          <SelectValue placeholder="Image Model" />
+        </SelectTrigger>
+        <SelectContent>
+          {modelOptions.map((m) => (
+            <SelectItem
+              key={m}
+              value={m}
+              className="focus:bg-brand-input-background focus:text-brand-text-secondary"
+            >
+              {m}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {/* Custom Generate Character button: validate inputs before firing onGenerate */}
       <Button
-        className="w-full mt-6 flex items-center justify-center"
-        onClick={onGenerate}
-        disabled={prompt.length < 10 || isLoading}
+        variant="default"
+        className="text-white sm:font-bold md:text-xl sm:text-lg bg-gradient-to-tr from-brand-accent-blue via-brand-button-start to-brand-button-end py-7 sm:px-4 px-1 w-full hover:scale-105 transition-all ease-in-out min-w-fit"
+        onClick={() => {
+          if (isLoading) return;
+          const missing: string[] = [];
+          if (!name.trim()) missing.push("Name");
+          if (!age) missing.push("Age");
+          if (!moreDetails.trim()) missing.push("More Details");
+          if (!output.trim()) missing.push("Output");
+          if (!background.trim()) missing.push("Background");
+          if (missing.length) {
+            toast.error(`Please fill in: ${missing.join(", ")}`);
+            return;
+          }
+          onGenerate({
+            name,
+            prompt: [age, moreDetails, output, background].join(", "),
+            aspect_ratio: aspectRatio,
+            model,
+          });
+        }}
       >
         {isLoading && <FaSpinner className="animate-spin mr-2" />}
-        {isLoading ? "Generating..." : "Generate preview image"}
+        {isLoading ? (
+          "Generating..."
+        ) : (
+          <p className="flex sm:flex-row flex-col sm:gap-4 gap-1 items-center justify-center">
+            Generate Character
+            <span className="flex justify-center items-center gap-2">
+              <FaCoins /> 50{" "}
+            </span>
+          </p>
+        )}
       </Button>
+      {/* View Previews button */}
+      {previews.length > 0 && !showPopup && (
+        <Button
+          className="flex gap-4 items-center justify-center w-full"
+          onClick={onViewPreviews}
+          variant="outline"
+        >
+          View Previews
+          <span className="flex justify-center items-center gap-2">
+            <FaEye />
+          </span>
+        </Button>
+      )}
     </div>
   );
 };
