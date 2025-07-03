@@ -5,7 +5,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import AvatarImage from "../RealisticAvatarComponents/AvatarImage";
+import PreviewGalleryImage from "./PreviewGalleryImage";
 import { motion, AnimatePresence } from "framer-motion";
 import { Loader2, Sparkles } from "lucide-react";
 
@@ -226,81 +226,62 @@ export default function PreviewModal({
               key="completed"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="flex flex-col h-full"
             >
-              {/* Completed State */}
               <div className="p-6 border-b">
-                <AlertDialogTitle asChild>
-                  <h2 className="text-xl font-semibold text-white text-center">
-                    Character Generated!
-                  </h2>
-                </AlertDialogTitle>
+                <AlertDialogTitle>Select Your Favorite Image</AlertDialogTitle>
               </div>
-              <div className="flex-1 p-6">
-                <div className="grid grid-cols-3 gap-6 h-full">
-                  {/* Left Preview */}
-                  <div className="col-span-1">
-                    <h3 className="text-sm font-medium text-slate-300 mb-4">
-                      Preview
-                    </h3>
-                    <div className="w-full h-full bg-gradient-to-br from-purple-900/30 to-pink-900/30 rounded-lg flex items-center justify-center">
-                      {selected ? (
-                        <AvatarImage
-                          src={selected}
-                          alt="Selected preview"
-                          id="preview-large"
-                        />
-                      ) : (
-                        <span className="text-slate-400">
-                          No image selected
-                        </span>
-                      )}
+              <div className="flex gap-4 p-4">
+                {/* Large preview area */}
+                <div className="w-1/2 h-96 border border-slate-700 rounded-lg overflow-hidden relative flex items-center justify-center bg-black/20">
+                  {selected ? (
+                    <PreviewGalleryImage
+                      src={selected}
+                      alt="Selected preview"
+                      id="preview-large"
+                      className="object-contain w-full h-full"
+                    />
+                  ) : (
+                    <div className="flex items-center justify-center h-full text-sm text-gray-400">
+                      No image selected
                     </div>
-                  </div>
-                  {/* Right Grid */}
-                  <div className="col-span-2">
-                    <h3 className="text-sm font-medium text-slate-300 mb-4">
-                      Choose Your Favorite
-                    </h3>
-                    <div className="grid grid-cols-2 gap-4 h-full">
-                      {images.map((url, index) => (
-                        <motion.div
-                          key={url}
-                          className={`bg-gradient-to-br from-blue-900/30 to-purple-900/30 rounded-lg cursor-pointer hover:scale-105 transition-transform flex items-center justify-center border-2 ${
-                            selected === url
-                              ? "border-purple-400"
-                              : "border-transparent"
-                          }`}
-                          initial={{ opacity: 0, scale: 0.8 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: index * 0.1 }}
-                          onClick={() => setSelected(url)}
-                        >
-                          <AvatarImage
-                            src={url}
-                            alt={`Option ${index + 1}`}
-                            id={url}
-                          />
-                        </motion.div>
-                      ))}
+                  )}
+                </div>
+                {/* Thumbnails grid */}
+                <div className="w-1/2 grid grid-cols-2 gap-2">
+                  {images.map((url) => (
+                    <div
+                      key={url}
+                      onClick={() => setSelected(url)}
+                      className={`cursor-pointer border-2 rounded-lg overflow-hidden relative aspect-square ${
+                        selected === url
+                          ? "border-purple-500"
+                          : "border-transparent"
+                      }`}
+                    >
+                      <PreviewGalleryImage
+                        src={url}
+                        alt="Thumbnail"
+                        id={url}
+                        className="object-cover w-full h-full"
+                      />
                     </div>
-                  </div>
+                  ))}
                 </div>
               </div>
-              <div className="p-6 border-t bg-gray-900/60 flex justify-end space-x-3">
+              <div className="p-6 border-t bg-gray-900/60 flex justify-end space-x-2">
+                <Button
+                  variant="outline"
+                  onClick={onClose}
+                  className="bg-white/10 text-slate-200 hover:bg-white/20 hover:text-slate-100"
+                >
+                  Cancel
+                </Button>
                 <Button
                   className="bg-purple-600 hover:bg-purple-700"
                   disabled={!selected}
                   onClick={() => selected && onConfirm(selected)}
                 >
-                  Select
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={onClose}
-                  className="bg-white/10 text-slate-200"
-                >
-                  Cancel
+                  Confirm Selection
                 </Button>
               </div>
             </motion.div>

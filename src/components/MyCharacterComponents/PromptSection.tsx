@@ -40,16 +40,16 @@ const PromptSection: React.FC<PromptSectionProps> = ({
   const [output, setOutput] = useState("");
   const [background, setBackground] = useState("");
   const [aspectRatio, setAspectRatio] = useState("9:16");
-  const [model, setModel] = useState("Flux 40");
-  const aspectOptions = ["9:16", "16:9", "1:1"];
   const modelOptions = [
-    "Flux 40",
-    "Stable Diffusion",
-    "Midjourney",
-    "Imagen",
-    "Minimax",
-    "Recraft",
+    "Flux 1.1 Pro Ultra",
+    "OpenAI Image 1",
+    "Ideogram V3 Quality",
+    "Imagen 4",
+    "Minimax Image 01",
+    "Recraft V3",
   ];
+  const [model, setModel] = useState(modelOptions[0]);
+  const aspectOptions = ["9:16", "16:9", "1:1"];
 
   return (
     <div className="w-full md:w-2/5 bg-dark-gradient text-white h-full rounded-lg p-8 space-y-6 border border-blue-950/80">

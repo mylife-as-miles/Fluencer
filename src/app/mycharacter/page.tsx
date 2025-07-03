@@ -114,13 +114,24 @@ export default function MyCharacterPage() {
 
         if (isCancelled) return;
 
-        const { celery_status, application_status, result_url, error_details } =
-          response.data;
+        const {
+          celery_status,
+          application_status,
+          result_url,
+          error_details,
+          replicate_output,
+        } = response.data;
 
         if (celery_status === "SUCCESS" || application_status === "COMPLETED") {
           setPollingInfo(null);
-          if (result_url && result_url.length > 0) {
-            setPreviews(result_url);
+          let images: string[] = [];
+          if (replicate_output && Array.isArray(replicate_output.image_urls)) {
+            images = replicate_output.image_urls;
+          } else if (typeof result_url === "string" && result_url.length > 0) {
+            images = [result_url];
+          }
+          if (images.length > 0) {
+            setPreviews(images);
             toast.success("Images generated successfully.");
           } else {
             toast.error("Generation finished, but no images were returned.");

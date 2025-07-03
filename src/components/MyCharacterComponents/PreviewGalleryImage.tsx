@@ -1,17 +1,20 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface PreviewGalleryImageProps {
   src: string;
   alt: string;
   id: string;
+  className?: string;
 }
 
 const PreviewGalleryImage: React.FC<PreviewGalleryImageProps> = ({
   src,
   alt,
   id,
+  className,
 }) => {
   const [hasError, setHasError] = useState(false);
 
@@ -33,7 +36,7 @@ const PreviewGalleryImage: React.FC<PreviewGalleryImageProps> = ({
       unoptimized
       loading="lazy"
       sizes="100vw"
-      className="object-cover"
+      className={cn("object-cover", className)}
       onError={handleError}
     />
   );
