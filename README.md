@@ -36,5 +36,22 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
 # Additional Information:
-In order to run this feature, I had to locally install ffmpeg from the official ffmpeg website.
-This might be very important information when deploying the application to a server in order to ensure it continues running there
+
+## FFmpeg Installation
+In order to run the audio conversion feature, you need to locally install ffmpeg from the official ffmpeg website.
+This might be very important information when deploying the application to a server in order to ensure it continues running there.
+
+## Environment Variables
+This project requires several environment variables to be set in a `.env` file at the root of the project:
+
+### Video Generation with FAL.ai
+To use the video generation features, you need to obtain an API key from FAL.ai:
+
+1. Sign up for an account at [FAL.ai](https://fal.ai/)
+2. Navigate to your account settings to obtain your API key
+3. Add the API key to your `.env` file:
+   ```
+   FAL_KEY="your_fal_api_key_here"
+   ```
+
+If you encounter the error "FAL_KEY not configured", it means you need to add this environment variable to your `.env` file.
