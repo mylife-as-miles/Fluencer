@@ -22,14 +22,14 @@ api.interceptors.request.use(
       const refreshToken = Cookies.get("refresh_token");
       if (refreshToken) {
         try {
-          const res = await axios.post("/api/auth/token/refresh/", {
+          // Use the shared api instance to ensure baseURL is respected
+          const res = await api.post("/auth/token/refresh/", {
             refresh: refreshToken,
           });
           const { access, expires_in } = res.data || {};
           if (access && expires_in) {
-            // Use maxAge for precise control (expires_in is in seconds)
             Cookies.set("access_token", access, {
-              maxAge: expires_in,
+              expires: expires_in / 86400,
             });
             const newExpiry = Date.now() + expires_in * 1000;
             Cookies.set("access_token_expiry", newExpiry.toString(), {
@@ -41,7 +41,7 @@ api.interceptors.request.use(
             throw new Error("Invalid refresh response");
           }
         } catch {
-          // If refresh fails, clear tokens and redirect to login, then prevent further API calls
+          // If refresh fails, clear tokens and redirect to login
           const clearAccessToken = useAuthStore.getState().clearAccessToken;
           clearAccessToken();
           Cookies.remove("access_token");
@@ -50,8 +50,6 @@ api.interceptors.request.use(
           if (typeof window !== "undefined") {
             window.location.href = "/login";
           }
-          // Prevent request from proceeding with invalid credentials
-          throw new Error("Token refresh failed; redirected to login.");
         }
       }
     } else if (accessToken && config.headers) {

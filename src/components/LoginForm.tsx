@@ -65,8 +65,7 @@ export default function LoginForm() {
       const successMsg = "Login successful! Redirecting...";
       setSuccessMessage(successMsg);
       toast.success(successMsg);
-      // Use maxAge for precise control (expires_in is in seconds)
-      Cookies.set("access_token", access, { maxAge: expires_in });
+      Cookies.set("access_token", access, { expires: expires_in / 86400 }); // expires_in is in seconds
       Cookies.set("refresh_token", refresh, { expires: 7 }); // adjust as needed
       Cookies.set("csrf_token", csrf_token, { expires: 7 });
       const expiryTimestamp = Date.now() + expires_in * 1000;
