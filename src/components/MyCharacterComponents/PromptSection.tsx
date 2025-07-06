@@ -187,7 +187,7 @@ const PromptSection: React.FC<PromptSectionProps> = ({
       {/* Custom Generate Character button: validate inputs before firing onGenerate */}
       <Button
         variant="default"
-        className="text-white sm:font-bold md:text-xl sm:text-lg bg-gradient-to-tr from-brand-accent-blue via-brand-button-start to-brand-button-end py-7 sm:px-4 px-1 w-full hover:scale-105 transition-all ease-in-out min-w-fit"
+        className="text-white font-bold md:text-xl sm:text-lg bg-gradient-to-tr from-brand-accent-blue via-brand-button-start to-brand-button-end py-7 sm:px-4 px-1 w-full max-w-full hover:scale-105 transition-all ease-in-out overflow-hidden text-ellipsis whitespace-nowrap h-[60px] min-h-[60px] flex items-center justify-center"
         onClick={() => {
           if (isLoading) return;
           const missing: string[] = [];
@@ -210,14 +210,16 @@ const PromptSection: React.FC<PromptSectionProps> = ({
       >
         {isLoading && <FaSpinner className="animate-spin mr-2" />}
         {isLoading ? (
-          "Generating..."
+          <span className="truncate block w-full text-center">
+            Generating...
+          </span>
         ) : (
-          <p className="flex sm:flex-row flex-col sm:gap-4 gap-1 items-center justify-center">
-            Generate Character
-            <span className="flex justify-center items-center gap-2">
+          <span className="flex sm:flex-row flex-col md:flex-col lg:flex-row sm:gap-4 md:gap-1 lg:gap-4 gap-1 items-center justify-center w-full truncate">
+            <span className="truncate">Generate Character</span>
+            <span className="flex justify-center items-center gap-2 shrink-0">
               <FaCoins /> 50{" "}
             </span>
-          </p>
+          </span>
         )}
       </Button>
       {/* View Previews button */}
