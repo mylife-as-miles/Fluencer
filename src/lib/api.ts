@@ -12,18 +12,45 @@ const api: AxiosInstance = axios.create({
   withCredentials: true,
 });
 
+// Create a plain axios instance for token refresh (no interceptors)
+const plainAxios = axios.create({
+  baseURL,
+  headers: {
+    "Content-Type": "application/json",
+  },
+  withCredentials: true,
+});
+
 api.interceptors.request.use(
   async (config) => {
+    // Skip refresh logic for auth endpoints (login, register, password reset, refresh itself)
+    const skipAuthEndpoints = [
+      "/auth/login",
+      "/auth/register",
+      "/auth/password",
+      "/auth/token/refresh",
+    ];
+    const url = config.url || "";
+    if (skipAuthEndpoints.some((endpoint) => url.includes(endpoint))) {
+      return config;
+    }
+
     const accessToken = Cookies.get("access_token");
     const expiry = Number(Cookies.get("access_token_expiry") || "0");
     const now = Date.now();
+
+    // If no access token, skip refresh logic
+    if (!accessToken) {
+      return config;
+    }
+
     // If token expires in less than 30 minutes, refresh it
     if (expiry && expiry - now < 30 * 60 * 1000) {
       const refreshToken = Cookies.get("refresh_token");
       if (refreshToken) {
         try {
-          // Use the shared api instance to ensure baseURL is respected
-          const res = await api.post("/auth/token/refresh/", {
+          // Use plainAxios to avoid infinite interceptor loop
+          const res = await plainAxios.post("/auth/token/refresh/", {
             refresh: refreshToken,
           });
           const { access, expires_in } = res.data || {};
