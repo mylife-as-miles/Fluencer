@@ -233,7 +233,7 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
             <DialogTitle className="text-start">Choose an Avatar</DialogTitle>
           </DialogHeader>
 
-          <div className="flex gap-4 mb-4">
+          <div className="flex gap-4 mb-4 overflow-x-scroll hide-scrollbar">
             {sections.map((section) => (
                 <motion.button
                     key={section.key}
