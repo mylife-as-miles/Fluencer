@@ -228,30 +228,32 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
 
   return (
       <Dialog open={open} onOpenChange={onClose}>
-        <DialogContent className="max-w-4xl w-[90vw] h-[85vh] bg-slate-900 text-white flex flex-col">
-          <DialogHeader>
-            <DialogTitle className="text-start">Choose an Avatar</DialogTitle>
-          </DialogHeader>
-
-          <div className="flex gap-4 mb-4 overflow-x-scroll hide-scrollbar">
-            {sections.map((section) => (
-                <motion.button
-                    key={section.key}
-                    className={`relative cursor-pointer pb-1 whitespace-nowrap
-                after:content-[''] after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-brand-accent-cyan 
-                after:scale-x-0 after:origin-left after:transition-transform after:duration-300 after:ease-in-out
-                hover:after:scale-x-100 
-                ${activeSection === section.key
-                        ? "after:scale-x-100 text-brand-accent-cyan"
-                        : ""
-                    }`}
-                    onClick={() => setActiveSection(section.key)}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
+        <DialogContent className="max-w-4xl w-[95vw] sm:w-[90vw] h-[90vh] sm:h-[85vh] bg-slate-900 text-white flex flex-col">
+          <DialogHeader className="flex-shrink-0">
+            <DialogTitle className="text-start text-lg sm:text-xl">Choose an Avatar</DialogTitle>
+          </DialogHeader>          {/* Section Tabs - Responsive Header */}
+          <div className="relative flex-shrink-0">
+            <div className="flex gap-2 sm:gap-4 mb-4 overflow-x-auto hide-scrollbar pb-2 scrollbar-none">
+              {sections.map((section) => (
+                  <motion.button
+                      key={section.key}
+                      className={`relative cursor-pointer pb-2 px-2 sm:px-3 whitespace-nowrap min-w-0 flex-shrink-0
+                  text-sm sm:text-base font-medium transition-colors duration-200
+                  after:content-[''] after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-brand-accent-cyan 
+                  after:scale-x-0 after:origin-left after:transition-transform after:duration-300 after:ease-in-out
+                  hover:after:scale-x-100 hover:text-brand-accent-cyan/80
+                  ${activeSection === section.key
+                          ? "after:scale-x-100 text-brand-accent-cyan"
+                          : "text-slate-300 hover:text-white"
+                      }`}
+                      onClick={() => setActiveSection(section.key)}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
                 >
                   {section.label}
                 </motion.button>
             ))}
+            </div>
           </div>
 
           <div className="flex-1 overflow-y-auto scroll-smooth overscroll-contain will-change-transform transform-gpu hide-scrollbar [scrollbar-gutter:stable] [backface-visibility:hidden] [perspective:1000px]">
@@ -298,7 +300,7 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
                             }
                         />
                     ) : (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 pr-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-4 pr-2">
                           {avatarGroups.map((group, index) => (
                               <motion.div
                                   key={group.baseId}
@@ -397,7 +399,7 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
                             }
                         />
                     ) : (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 pr-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-4 pr-2">
                           {customAvatars.map((avatar, index) => (
                               <motion.div
                                   key={avatar._id}
@@ -464,7 +466,7 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
                             description="You don't have any characters created yet. Characters allow you to create unique personas for your content."
                         />
                     ) : (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 pr-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-4 pr-2">
                           {characters.map((character, index) => (
                               <motion.div
                                   key={character.id}
@@ -517,12 +519,16 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
             </AnimatePresence>
           </div>
 
-          <DialogFooter className="flex flex-row justify-center gap-2 pt-4">
-            <Button className="bg-slate-900 rounded-xl" variant="outline" onClick={onClose}>
+          <DialogFooter className="flex flex-col sm:flex-row justify-center gap-2 sm:gap-3 pt-4 flex-shrink-0">
+            <Button 
+              className="bg-slate-900 rounded-xl w-full sm:w-auto order-2 sm:order-1" 
+              variant="outline" 
+              onClick={onClose}
+            >
               Cancel
             </Button>
             <Button
-                className="bg-brand-accent-cyan rounded-xl"
+                className="bg-brand-accent-cyan rounded-xl w-full sm:w-auto order-1 sm:order-2"
                 variant="default"
                 onClick={handleConfirm}
                 disabled={!selectedAvatar || isLoading}
