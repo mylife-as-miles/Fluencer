@@ -52,10 +52,11 @@ const PromptSection: React.FC<PromptSectionProps> = ({
   const aspectOptions = ["9:16", "16:9", "1:1"];
 
   return (
-    <div className="w-full md:w-2/5 bg-dark-gradient text-white h-full rounded-lg p-8 space-y-6 border border-blue-950/80">
+    <div className="w-full md:w-2/5 bg-dark-gradient text-white h-full rounded-lg p-8 space-y-6 border border-blue-950/80 overflow-scroll">
       <h2 className="text-2xl font-bold text-white">Create New Character</h2>
       <p className="text-sm text-gray-300">
-        Describe your character&apos;s appearance and style to generate an image.
+        Describe your character&apos;s appearance and style to generate an
+        image.
       </p>
 
       <div className="border border-brand-border p-3 rounded-lg space-y-4">
@@ -140,13 +141,13 @@ const PromptSection: React.FC<PromptSectionProps> = ({
         <RadioGroup
           value={aspectRatio}
           onValueChange={setAspectRatio}
-          className="flex gap-4"
+          className="flex flex-wrap gap-2 sm:gap-4 w-full"
         >
           {aspectOptions.map((opt) => (
             <label
               key={opt}
               htmlFor={`asp-${opt}`}
-              className={`cursor-pointer flex items-center gap-2 p-3 rounded-lg border w-full justify-center ${
+              className={`cursor-pointer flex items-center gap-2 p-3 rounded-lg border flex-1 min-w-[110px] max-w-full basis-1/3 justify-center ${
                 aspectRatio === opt
                   ? "bg-slate-700 border-slate-600"
                   : "bg-transparent border-brand-border"
