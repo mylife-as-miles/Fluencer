@@ -205,7 +205,17 @@ export function GenerateVideoDialog({
 
         // Handle specific HTTP error responses
         if (error && typeof error === "object" && "response" in error) {
-          const axiosError = error as any;
+          const axiosError = error as {
+            response?: {
+              status?: number;
+              data?: {
+                error?: string;
+                details?: string;
+                message?: string;
+              };
+            };
+            message?: string;
+          };
           const status = axiosError.response?.status;
           const errorData = axiosError.response?.data;
 
@@ -457,7 +467,17 @@ export function GenerateVideoDialog({
 
       // Check if it's an Axios error with response data
       if (typeof error === "object" && error !== null && "response" in error) {
-        const axiosError = error as any;
+        const axiosError = error as {
+          response?: {
+            status?: number;
+            data?: {
+              error?: string;
+              details?: string;
+              message?: string;
+            };
+          };
+          message?: string;
+        };
         const status = axiosError.response?.status;
         const errorData = axiosError.response?.data;
 
@@ -619,14 +639,6 @@ export function GenerateVideoDialog({
     setAudioUrl("");
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
-    }
-  };
-
-  // Keyboard navigation handler
-  const handleKeyDown = (event: React.KeyboardEvent, action: () => void) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      action();
     }
   };
 
@@ -1319,7 +1331,7 @@ export function GenerateVideoDialog({
           <div className="space-y-3 sm:space-y-4">
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
               {currentGenerationType === "showcase" ? "Showcase" : "Talking"}{" "}
-              video generation is a one-time process. You won't be able to
+              video generation is a one-time process. You won&apos;t be able to
               regenerate this exact video again.
             </p>
             <p className="font-semibold text-white text-sm sm:text-base">
@@ -1342,7 +1354,7 @@ export function GenerateVideoDialog({
                 onClick={handleGenerateVideo}
                 className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold order-1 sm:order-2"
               >
-                <span className="hidden sm:inline">Let's Create! ✨</span>
+                <span className="hidden sm:inline">Let&apos;s Create! ✨</span>
                 <span className="sm:hidden">Create! ✨</span>
               </Button>
             </div>

@@ -129,8 +129,8 @@ const AvatarGroup = ({
                     animate={{ opacity: 1, scale: 1 }}
                     className={cn(
                         "flex items-center justify-center rounded-full border-2 border-background bg-muted text-muted-foreground font-medium",
-                        size === "sm"
-                            ? "h-8 w-8"
+                        size === "xs"
+                            ? "h-5 w-5 text-[8px]"
                             : size === "md"
                                 ? "h-10 w-10"
                                 : "h-12 w-12",
