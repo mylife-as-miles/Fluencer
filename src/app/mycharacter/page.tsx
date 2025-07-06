@@ -5,33 +5,33 @@ import VideoReady from "@/components/VideoReady";
 import PromptSection from "@/components/MyCharacterComponents/PromptSection";
 import PreviewModal from "@/components/MyCharacterComponents/PreviewModal";
 import PreviewGallery from "@/components/MyCharacterComponents/PreviewGallery";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import useLoadingStore from "@/lib/loadingStore";
+import { useMyCharacterStore } from "@/store/myCharacterStore";
 import Cookies from "js-cookie";
 import { toast } from "sonner";
 import api from "@/lib/api";
+import { uploadFileToSupabase } from "@/lib/supabaseUploader";
 
 export default function MyCharacterPage() {
   const { showVideoPlayer } = useAudioRecorder();
   const { startLoading, stopLoading, isLoading } = useLoadingStore();
-  const [history, setHistory] = useState<
-    { id: number; name: string; image_url: string }[]
-  >([]);
-  const [previews, setPreviews] = useState<string[]>([]);
-  const [showPopup, setShowPopup] = useState(false);
-  const [draft, setDraft] = useState<{
-    name: string;
-    prompt: string;
-    aspect_ratio: string;
-    model: string;
-  } | null>(null);
-  const [pollingInfo, setPollingInfo] = useState<{
-    taskId: string;
-    requestId: number;
-    model: string;
-  } | null>(null);
-  // key for remounting PromptSection to reset internal form state
-  const [sectionKey, setSectionKey] = useState(0);
+  const {
+    history,
+    setHistory,
+    previews,
+    setPreviews,
+    showPopup,
+    setShowPopup,
+    uploading,
+    setUploading,
+    draft,
+    setDraft,
+    pollingInfo,
+    setPollingInfo,
+    sectionKey,
+    setSectionKey,
+  } = useMyCharacterStore();
 
   const handleGenerate = async (data: {
     name: string;
@@ -81,20 +81,38 @@ export default function MyCharacterPage() {
   const handleConfirm = async (url: string) => {
     if (!draft) return;
     const csrfToken = Cookies.get("csrf_token");
+    setUploading(true);
     try {
+      // 1. Fetch the image as a blob
+      const response = await fetch(url);
+      const blob = await response.blob();
+      // 2. Convert blob to File (give it a name)
+      const file = new File([blob], `character-${Date.now()}.png`, {
+        type: blob.type,
+      });
+      // 3. Upload to Supabase
+      const supabaseUrl = await uploadFileToSupabase("fluencermedia", file); // replace 'characters' with your bucket name if different
+      if (!supabaseUrl) {
+        toast.error("Failed to upload image to Supabase.");
+        setUploading(false);
+        return;
+      }
+      // 4. Send Supabase URL to backend
       const resp = await api.post(
         "/api/mycharacter/characters/",
-        { name: draft.name, image_url: url },
+        { name: draft.name, image_url: supabaseUrl },
         { headers: { "X-CSRFTOKEN": csrfToken } }
       );
-      setHistory((h) => [resp.data, ...h]);
+      setHistory([resp.data, ...history]);
       // close modal, clear previews, and bump key to reset form
       setShowPopup(false);
       setPreviews([]);
-      setSectionKey((k) => k + 1);
+      setSectionKey(sectionKey + 1);
     } catch (error) {
       console.error(error);
       toast.error("Failed to save character.");
+    } finally {
+      setUploading(false);
     }
   };
   useEffect(() => {
@@ -139,10 +157,15 @@ export default function MyCharacterPage() {
           }
         } else if (
           celery_status === "FAILURE" ||
-          application_status === "FAILED"
+          application_status === "FAILED" ||
+          application_status === "failed"
         ) {
           setPollingInfo(null);
-          toast.error(error_details || "Image generation failed.");
+          if (error_details) {
+            toast.error(error_details);
+          } else {
+            toast.error("Image generation failed.");
+          }
           setShowPopup(false);
         } else {
           // Still processing, poll again after a delay
@@ -162,11 +185,11 @@ export default function MyCharacterPage() {
     return () => {
       isCancelled = true;
     };
-  }, [pollingInfo]);
+  }, [pollingInfo, setPollingInfo, setPreviews, setShowPopup]);
 
   useEffect(() => {
     api.get("/api/mycharacter/characters/").then((r) => setHistory(r.data));
-  }, []);
+  }, [setHistory]);
 
   const handleCloseModal = () => {
     setShowPopup(false);
@@ -193,10 +216,17 @@ export default function MyCharacterPage() {
               open={showPopup}
               onClose={handleCloseModal}
               onConfirm={handleConfirm}
-              isLoading={!!pollingInfo}
+              isLoading={!!pollingInfo || uploading}
             />
           )}
-          <PreviewGallery items={history} />
+          <PreviewGallery
+            items={history}
+            onCharacterDeleted={() => {
+              api
+                .get("/api/mycharacter/characters/")
+                .then((r) => setHistory(r.data));
+            }}
+          />
         </div>
       )}
     </div>
