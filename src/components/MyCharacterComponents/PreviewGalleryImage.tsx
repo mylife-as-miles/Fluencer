@@ -8,6 +8,8 @@ interface PreviewGalleryImageProps {
   alt: string;
   id: string;
   className?: string;
+  width?: number;
+  height?: number;
 }
 
 const PreviewGalleryImage: React.FC<PreviewGalleryImageProps> = ({
@@ -15,6 +17,8 @@ const PreviewGalleryImage: React.FC<PreviewGalleryImageProps> = ({
   alt,
   id,
   className,
+  width = 150,
+  height = width,
 }) => {
   const [hasError, setHasError] = useState(false);
 
@@ -32,10 +36,10 @@ const PreviewGalleryImage: React.FC<PreviewGalleryImageProps> = ({
       src={src}
       id={id}
       alt={alt}
-      fill
+      width={width}
+      height={height}
       unoptimized
       loading="lazy"
-      sizes="100vw"
       className={cn("object-cover", className)}
       onError={handleError}
     />
