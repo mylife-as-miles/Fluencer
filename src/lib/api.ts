@@ -50,7 +50,7 @@ api.interceptors.request.use(
       if (refreshToken) {
         try {
           // Use plainAxios to avoid infinite interceptor loop
-          const res = await plainAxios.post("/auth/token/refresh/", {
+          const res = await plainAxios.post("/api/auth/token/refresh/", {
             refresh: refreshToken,
           });
           const { access, expires_in } = res.data || {};

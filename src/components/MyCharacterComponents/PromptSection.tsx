@@ -85,6 +85,7 @@ const PromptSection: React.FC<PromptSectionProps> = ({
               <SelectValue placeholder="Select age" />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="Child">Child</SelectItem>
               <SelectItem value="Young Adult">Young Adult</SelectItem>
               <SelectItem value="Adult">Adult</SelectItem>
               <SelectItem value="Senior">Senior</SelectItem>
