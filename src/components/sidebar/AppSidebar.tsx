@@ -16,16 +16,17 @@ import { NavMain } from "./NavMain";
 import { NavUser } from "./NavUser";
 import {
   AudioWaveform,
-  BookOpen,
-  Bot,
   Command,
+  Film,
   Frame,
   GalleryVerticalEnd,
   Map,
+  Megaphone,
   PieChart,
-  Settings2,
-  SquareTerminal,
-  Video,
+  Replace,
+  Sparkles,
+  Star,
+  User,
 } from "lucide-react";
 
 // Sample data; replace with real API or props
@@ -39,7 +40,7 @@ const data = {
     {
       title: "My Influencers",
       url: "/myinfluencer",
-      icon: SquareTerminal,
+      icon: Star,
       isActive: true,
       items: [
         { title: "History", url: "#" },
@@ -50,7 +51,7 @@ const data = {
     {
       title: "Fluencer Studio",
       url: "/studio",
-      icon: Bot,
+      icon: Sparkles,
       items: [
         { title: "Genesis", url: "#" },
         { title: "Explorer", url: "#" },
@@ -60,7 +61,7 @@ const data = {
     {
       title: "My Ads",
       url: "/myads",
-      icon: BookOpen,
+      icon: Megaphone,
       items: [
         { title: "Introduction", url: "#" },
         { title: "Get Started", url: "#" },
@@ -71,7 +72,7 @@ const data = {
     {
       title: "Face Swap",
       url: "/faceswap",
-      icon: Settings2,
+      icon: Replace,
       items: [
         { title: "General", url: "#" },
         { title: "Team", url: "#" },
@@ -82,7 +83,7 @@ const data = {
     {
       title: "My Characters",
       url: "/mycharacter",
-      icon: Settings2,
+      icon: User,
       items: [
         { title: "General", url: "#" },
         { title: "Team", url: "#" },
@@ -93,7 +94,7 @@ const data = {
     {
       title: "Video Generator",
       url: "/generate-video",
-      icon: Video,
+      icon: Film,
       items: [
         { title: "General", url: "#" },
         { title: "Team", url: "#" },
