@@ -645,22 +645,22 @@ export function GenerateVideoDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChangeAction}>
-        <DialogContent className="max-w-5xl max-h-[95vh] overflow-y-auto bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white border-0 shadow-2xl hide-scrollbar mx-4 sm:mx-auto">
-          <DialogHeader className="border-b border-slate-700/50 pb-6">
-            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
+        <DialogContent className="w-[95vw] sm:w-[90vw] lg:w-[80vw] max-w-4xl max-h-[95vh] overflow-y-auto bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white border-0 shadow-2xl hide-scrollbar p-3 sm:p-6">
+          <DialogHeader className="border-b border-slate-700/50 pb-3 sm:pb-6">
+            <DialogTitle className="text-lg sm:text-xl lg:text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
               AI Video Studio
             </DialogTitle>
-            <DialogDescription className="text-slate-300">
+            <DialogDescription className="text-xs sm:text-sm lg:text-base text-slate-300">
               Transform your images into stunning videos with AI magic
             </DialogDescription>
           </DialogHeader>
 
           {/* Floating Main Navigation */}
-          <div className="relative mb-6 sm:mb-8">
-            <div className="flex justify-center px-2">
-              <div className="inline-flex bg-black/40 backdrop-blur-xl rounded-2xl p-1 sm:p-2 border border-slate-600/30 shadow-2xl w-full max-w-md">
+          <div className="relative mb-3 sm:mb-6 lg:mb-8">
+            <div className="flex justify-center px-0 sm:px-2">
+              <div className="inline-flex bg-black/40 backdrop-blur-xl rounded-xl sm:rounded-2xl p-1 border border-slate-600/30 shadow-2xl w-full max-w-xs sm:max-w-md">
                 <motion.button
-                  className={`relative flex-1 px-4 sm:px-8 py-3 sm:py-4 font-semibold rounded-xl transition-all duration-300 ${
+                  className={`relative flex-1 px-2 sm:px-4 lg:px-8 py-2 sm:py-3 lg:py-4 font-semibold rounded-lg sm:rounded-xl transition-all duration-300 text-xs sm:text-sm lg:text-base ${
                     activeTab === "generate"
                       ? "text-white"
                       : "text-slate-400 hover:text-white"
@@ -672,7 +672,7 @@ export function GenerateVideoDialog({
                   {activeTab === "generate" && (
                     <motion.div
                       layoutId="activeTab"
-                      className="absolute inset-0 bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 rounded-xl shadow-lg"
+                      className="absolute inset-0 bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 rounded-lg sm:rounded-xl shadow-lg"
                       initial={false}
                       transition={{
                         type: "spring",
@@ -682,14 +682,14 @@ export function GenerateVideoDialog({
                     />
                   )}
                   <span className="relative flex items-center justify-center">
-                    <Wand2 className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-2" />
+                    <Wand2 className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5 sm:mr-2" />
                     <span className="hidden sm:inline">Create Magic</span>
-                    <span className="sm:hidden ml-1">Create</span>
+                    <span className="sm:hidden ml-1 text-xs">Create</span>
                   </span>
                 </motion.button>
 
                 <motion.button
-                  className={`relative flex-1 px-4 sm:px-8 py-3 sm:py-4 font-semibold rounded-xl transition-all duration-300 ${
+                  className={`relative flex-1 px-2 sm:px-4 lg:px-8 py-2 sm:py-3 lg:py-4 font-semibold rounded-lg sm:rounded-xl transition-all duration-300 text-xs sm:text-sm lg:text-base ${
                     activeTab === "results"
                       ? "text-white"
                       : "text-slate-400 hover:text-white"
@@ -701,7 +701,7 @@ export function GenerateVideoDialog({
                   {activeTab === "results" && (
                     <motion.div
                       layoutId="activeTab"
-                      className="absolute inset-0 bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 rounded-xl shadow-lg"
+                      className="absolute inset-0 bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 rounded-lg sm:rounded-xl shadow-lg"
                       initial={false}
                       transition={{
                         type: "spring",
@@ -711,12 +711,12 @@ export function GenerateVideoDialog({
                     />
                   )}
                   <span className="relative flex items-center justify-center">
-                    <Video className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-2" />
+                    <Video className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5 sm:mr-2" />
                     <span className="hidden sm:inline">Gallery</span>
-                    <span className="sm:hidden ml-1">Videos</span>
+                    <span className="sm:hidden ml-1 text-xs">Videos</span>
                     {generatedVideos.length > 0 && (
                       <motion.span
-                        className="ml-2 bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs px-2 py-1 rounded-full font-bold shadow-lg"
+                        className="ml-1 sm:ml-2 bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full font-bold shadow-lg"
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
                         transition={{
@@ -743,12 +743,12 @@ export function GenerateVideoDialog({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3 }}
-                className="space-y-6 sm:space-y-8"
+                className="space-y-4 sm:space-y-6 lg:space-y-8"
               >
                 {/* Video Type Selection Cards */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6">
                   <motion.div
-                    className={`relative overflow-hidden rounded-2xl border-2 transition-all duration-300 cursor-pointer group ${
+                    className={`relative overflow-hidden rounded-xl sm:rounded-2xl border-2 transition-all duration-300 cursor-pointer group ${
                       activeGenerateTab === "showcase"
                         ? "border-blue-500 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 shadow-lg shadow-blue-500/20"
                         : "border-slate-600/50 bg-slate-800/30 hover:border-blue-400/50 hover:bg-slate-700/30"
@@ -757,22 +757,22 @@ export function GenerateVideoDialog({
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                   >
-                    <div className="p-6">
-                      <div className="flex items-center mb-4">
+                    <div className="p-4 sm:p-6">
+                      <div className="flex items-center mb-3 sm:mb-4">
                         <div
-                          className={`p-3 rounded-xl ${
+                          className={`p-2 sm:p-3 rounded-lg sm:rounded-xl ${
                             activeGenerateTab === "showcase"
                               ? "bg-gradient-to-r from-blue-500 to-cyan-500"
                               : "bg-slate-700 group-hover:bg-blue-500/20"
                           } transition-all duration-300`}
                         >
-                          <Presentation className="w-6 h-6 text-white" />
+                          <Presentation className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                         </div>
-                        <div className="ml-4">
-                          <h3 className="text-xl font-bold text-white">
+                        <div className="ml-3 sm:ml-4">
+                          <h3 className="text-lg sm:text-xl font-bold text-white">
                             Showcase
                           </h3>
-                          <p className="text-slate-400 text-sm">
+                          <p className="text-slate-400 text-xs sm:text-sm">
                             Product & Visual Demos
                           </p>
                         </div>
@@ -782,11 +782,11 @@ export function GenerateVideoDialog({
                             animate={{ scale: 1 }}
                             className="ml-auto"
                           >
-                            <Sparkles className="w-5 h-5 text-blue-400" />
+                            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400" />
                           </motion.div>
                         )}
                       </div>
-                      <p className="text-slate-300 text-sm leading-relaxed">
+                      <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
                         Perfect for highlighting products, features, or creating
                         stunning visual presentations that captivate your
                         audience.
@@ -795,7 +795,7 @@ export function GenerateVideoDialog({
                     {activeGenerateTab === "showcase" && (
                       <motion.div
                         layoutId="activeCard"
-                        className="absolute inset-0 border-2 border-blue-500 rounded-2xl pointer-events-none"
+                        className="absolute inset-0 border-2 border-blue-500 rounded-xl sm:rounded-2xl pointer-events-none"
                         initial={false}
                         transition={{
                           type: "spring",
@@ -807,7 +807,7 @@ export function GenerateVideoDialog({
                   </motion.div>
 
                   <motion.div
-                    className={`relative overflow-hidden rounded-2xl border-2 transition-all duration-300 cursor-pointer group ${
+                    className={`relative overflow-hidden rounded-xl sm:rounded-2xl border-2 transition-all duration-300 cursor-pointer group ${
                       activeGenerateTab === "talking"
                         ? "border-emerald-500 bg-gradient-to-br from-emerald-500/10 to-green-500/10 shadow-lg shadow-emerald-500/20"
                         : "border-slate-600/50 bg-slate-800/30 hover:border-emerald-400/50 hover:bg-slate-700/30"
@@ -816,22 +816,22 @@ export function GenerateVideoDialog({
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                   >
-                    <div className="p-6">
-                      <div className="flex items-center mb-4">
+                    <div className="p-4 sm:p-6">
+                      <div className="flex items-center mb-3 sm:mb-4">
                         <div
-                          className={`p-3 rounded-xl ${
+                          className={`p-2 sm:p-3 rounded-lg sm:rounded-xl ${
                             activeGenerateTab === "talking"
                               ? "bg-gradient-to-r from-emerald-500 to-green-500"
                               : "bg-slate-700 group-hover:bg-emerald-500/20"
                           } transition-all duration-300`}
                         >
-                          <Users className="w-6 h-6 text-white" />
+                          <Users className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                         </div>
-                        <div className="ml-4">
-                          <h3 className="text-xl font-bold text-white">
+                        <div className="ml-3 sm:ml-4">
+                          <h3 className="text-lg sm:text-xl font-bold text-white">
                             Talking
                           </h3>
-                          <p className="text-slate-400 text-sm">
+                          <p className="text-slate-400 text-xs sm:text-sm">
                             AI Avatars & Speech
                           </p>
                         </div>
@@ -841,11 +841,11 @@ export function GenerateVideoDialog({
                             animate={{ scale: 1 }}
                             className="ml-auto"
                           >
-                            <Sparkles className="w-5 h-5 text-emerald-400" />
+                            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
                           </motion.div>
                         )}
                       </div>
-                      <p className="text-slate-300 text-sm leading-relaxed">
+                      <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
                         Create engaging talking head videos with natural
                         expressions and lip-sync for personalized communication.
                       </p>
@@ -853,7 +853,7 @@ export function GenerateVideoDialog({
                     {activeGenerateTab === "talking" && (
                       <motion.div
                         layoutId="activeCard"
-                        className="absolute inset-0 border-2 border-emerald-500 rounded-2xl pointer-events-none"
+                        className="absolute inset-0 border-2 border-emerald-500 rounded-xl sm:rounded-2xl pointer-events-none"
                         initial={false}
                         transition={{
                           type: "spring",
@@ -874,17 +874,17 @@ export function GenerateVideoDialog({
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 20 }}
                       transition={{ duration: 0.3 }}
-                      className="space-y-6"
+                      className="space-y-4 sm:space-y-6"
                     >
-                      <div className="bg-gradient-to-r from-blue-500/5 to-cyan-500/5 rounded-2xl p-4 sm:p-6 border border-blue-500/20">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4">
-                          <h3 className="text-lg font-semibold text-white flex items-center">
-                            <Presentation className="w-5 h-5 mr-2 text-blue-400" />
+                      <div className="bg-gradient-to-r from-blue-500/5 to-cyan-500/5 rounded-xl sm:rounded-2xl p-3 sm:p-4 lg:p-6 border border-blue-500/20">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 mb-3 sm:mb-4">
+                          <h3 className="text-base sm:text-lg font-semibold text-white flex items-center">
+                            <Presentation className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-blue-400" />
                             <span className="hidden sm:inline">
                               Showcase Scenes
                             </span>
                             <span className="sm:hidden">Scenes</span>
-                            <span className="ml-2 text-blue-400">
+                            <span className="ml-2 text-blue-400 text-sm sm:text-base">
                               ({showcaseScenes.length}/4)
                             </span>
                           </h3>
@@ -892,7 +892,7 @@ export function GenerateVideoDialog({
                             onClick={addShowcaseScene}
                             size="sm"
                             disabled={showcaseScenes.length >= 4}
-                            className={`w-full sm:w-auto ${
+                            className={`w-full sm:w-auto h-8 sm:h-9 text-xs sm:text-sm ${
                               showcaseScenes.length >= 4
                                 ? "bg-slate-700/50 text-slate-500 border border-slate-600/30 cursor-not-allowed"
                                 : "bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/30"
@@ -905,14 +905,29 @@ export function GenerateVideoDialog({
                           </Button>
                         </div>
 
-                        <div className="space-y-3 sm:space-y-4">
+                        <div className="space-y-2 sm:space-y-3">
                           {showcaseScenes.map((scene, index) => (
                             <div key={index} className="relative">
-                              <div className="flex flex-col sm:flex-row items-start gap-3">
-                                <div className="bg-blue-600/20 text-blue-400 rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold shrink-0 sm:mt-1">
-                                  {index + 1}
+                              <div className="flex flex-col gap-2 sm:gap-3">
+                                <div className="flex items-center gap-2 sm:gap-3">
+                                  <div className="bg-blue-600/20 text-blue-400 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+                                    {index + 1}
+                                  </div>
+                                  <span className="text-sm sm:text-base text-slate-300 font-medium">
+                                    Scene {index + 1}
+                                  </span>
+                                  {showcaseScenes.length > 1 && (
+                                    <Button
+                                      onClick={() => removeShowcaseScene(index)}
+                                      size="sm"
+                                      variant="ghost"
+                                      className="text-red-400 hover:text-red-300 hover:bg-red-500/10 shrink-0 ml-auto h-6 w-6 sm:h-8 sm:w-8 p-0"
+                                    >
+                                      <X className="w-3 h-3 sm:w-4 sm:h-4" />
+                                    </Button>
+                                  )}
                                 </div>
-                                <div className="flex-1 w-full">
+                                <div className="w-full">
                                   <Textarea
                                     value={scene}
                                     onChange={(e) =>
@@ -921,43 +936,33 @@ export function GenerateVideoDialog({
                                     placeholder={`Describe scene ${
                                       index + 1
                                     }... (e.g., "Close-up shot of the product with dramatic lighting")`}
-                                    className="bg-slate-800/50 border-slate-600/30 text-white placeholder-slate-400 resize-none w-full text-sm sm:text-base"
+                                    className="bg-slate-800/50 border-slate-600/30 text-white placeholder-slate-400 resize-none w-full text-xs sm:text-sm lg:text-base"
                                     rows={3}
                                   />
                                 </div>
-                                {showcaseScenes.length > 1 && (
-                                  <Button
-                                    onClick={() => removeShowcaseScene(index)}
-                                    size="sm"
-                                    variant="ghost"
-                                    className="text-red-400 hover:text-red-300 hover:bg-red-500/10 shrink-0 self-start sm:mt-1"
-                                  >
-                                    <X className="w-4 h-4" />
-                                  </Button>
-                                )}
                               </div>
                             </div>
                           ))}
                         </div>
 
-                        <p className="text-slate-400 text-xs sm:text-sm mt-4 leading-relaxed">
+                        <p className="text-slate-400 text-xs sm:text-sm mt-3 sm:mt-4 leading-relaxed">
                           💡 Tip: Each scene should describe camera movements,
                           product features, or visual effects you want to
                           showcase
                         </p>
                       </div>
 
-                      <div className="bg-slate-800/50 rounded-2xl p-4 sm:p-6 border border-slate-600/30">
-                        <h3 className="text-lg font-semibold text-white mb-3">
+                      <div className="bg-slate-800/50 rounded-xl sm:rounded-2xl p-3 sm:p-4 lg:p-6 border border-slate-600/30">
+                        <h3 className="text-base sm:text-lg font-semibold text-white mb-2 sm:mb-3">
                           Reference Image
                         </h3>
-                        <div className="border-2 border-dashed border-slate-600 rounded-xl overflow-hidden">
+                        <div className="border-2 border-dashed border-slate-600 rounded-lg sm:rounded-xl overflow-hidden">
                           <Image
                             src={previewImage || "/placeholder.svg"}
                             alt="Reference"
                             width={800}
                             height={400}
-                            className="w-full h-auto max-h-48 sm:max-h-64 object-contain"
+                            className="w-full h-auto max-h-40 sm:max-h-48 lg:max-h-64 object-contain"
                             unoptimized
                           />
                         </div>
@@ -969,12 +974,12 @@ export function GenerateVideoDialog({
                           isGenerating ||
                           showcaseScenes.every((scene) => !scene.trim())
                         }
-                        className="w-full h-12 sm:h-16 text-lg sm:text-xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-cyan-600 hover:from-blue-700 hover:via-purple-700 hover:to-cyan-700 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
+                        className="w-full h-11 sm:h-14 lg:h-16 text-base sm:text-lg lg:text-xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-cyan-600 hover:from-blue-700 hover:via-purple-700 hover:to-cyan-700 rounded-xl sm:rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] touch-manipulation"
                       >
                         {isGenerating &&
                         currentGenerationType === "showcase" ? (
                           <>
-                            <Loader className="w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3 animate-spin" />
+                            <Loader className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 mr-2 sm:mr-3 animate-spin" />
                             <span className="hidden sm:inline">
                               Creating Showcase Magic...
                             </span>
@@ -1000,12 +1005,12 @@ export function GenerateVideoDialog({
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: -20 }}
                       transition={{ duration: 0.3 }}
-                      className="space-y-4 sm:space-y-6"
+                      className="space-y-3 sm:space-y-4 lg:space-y-6"
                     >
                       {/* Text Input */}
-                      <div className="bg-gradient-to-r from-emerald-500/5 to-green-500/5 rounded-2xl p-4 sm:p-6 border border-emerald-500/20">
-                        <h3 className="text-lg font-semibold text-white mb-3 flex items-center">
-                          <MessageSquare className="w-5 h-5 mr-2 text-emerald-400" />
+                      <div className="bg-gradient-to-r from-emerald-500/5 to-green-500/5 rounded-xl sm:rounded-2xl p-3 sm:p-4 lg:p-6 border border-emerald-500/20">
+                        <h3 className="text-base sm:text-lg font-semibold text-white mb-2 sm:mb-3 flex items-center">
+                          <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-emerald-400" />
                           <span className="hidden sm:inline">
                             Video Text/Script
                           </span>
@@ -1015,7 +1020,7 @@ export function GenerateVideoDialog({
                           value={talkingText}
                           onChange={(e) => setTalkingText(e.target.value)}
                           placeholder="Enter the text you want the avatar to speak or express..."
-                          className="bg-slate-800/50 border-slate-600/30 text-white placeholder-slate-400 resize-none min-h-[100px] sm:min-h-[120px] text-sm sm:text-base"
+                          className="bg-slate-800/50 border-slate-600/30 text-white placeholder-slate-400 resize-none min-h-[80px] sm:min-h-[100px] lg:min-h-[120px] text-xs sm:text-sm lg:text-base"
                           rows={4}
                         />
                         <p className="text-slate-400 text-xs sm:text-sm mt-2 leading-relaxed">
@@ -1025,18 +1030,18 @@ export function GenerateVideoDialog({
                       </div>
 
                       {/* Audio Upload Section */}
-                      <div className="bg-gradient-to-r from-purple-500/5 to-pink-500/5 rounded-2xl p-4 sm:p-6 border border-purple-500/20">
-                        <h3 className="text-lg font-semibold text-white mb-3 sm:mb-4 flex items-center">
-                          <Mic className="w-5 h-5 mr-2 text-purple-400" />
+                      <div className="bg-gradient-to-r from-purple-500/5 to-pink-500/5 rounded-xl sm:rounded-2xl p-3 sm:p-4 lg:p-6 border border-purple-500/20">
+                        <h3 className="text-base sm:text-lg font-semibold text-white mb-2 sm:mb-3 lg:mb-4 flex items-center">
+                          <Mic className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-purple-400" />
                           <span className="hidden sm:inline">
                             Audio Input (Optional)
                           </span>
                           <span className="sm:hidden">Audio (Optional)</span>
                         </h3>
 
-                        <div className="space-y-3 sm:space-y-4">
+                        <div className="space-y-2 sm:space-y-3 lg:space-y-4">
                           {/* Audio Upload/Recording Controls */}
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                             <input
                               type="file"
                               accept="audio/*"
@@ -1048,14 +1053,14 @@ export function GenerateVideoDialog({
                             <Button
                               onClick={() => fileInputRef.current?.click()}
                               variant="outline"
-                              className="w-full bg-slate-800/50 border-purple-500/30 text-white hover:bg-purple-500/10 h-11 sm:h-12 text-sm sm:text-base"
+                              className="w-full bg-slate-800/50 border-purple-500/30 text-white hover:bg-purple-500/10 h-10 sm:h-11 lg:h-12 text-xs sm:text-sm lg:text-base touch-manipulation"
                               disabled={isRecording}
                             >
-                              <Upload className="w-4 h-4 mr-2" />
+                              <Upload className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                               <span className="hidden sm:inline">
                                 Upload Audio File
                               </span>
-                              <span className="sm:hidden">Upload Audio</span>
+                              <span className="sm:hidden">Upload</span>
                             </Button>
 
                             {/* Recording Button */}
@@ -1064,7 +1069,7 @@ export function GenerateVideoDialog({
                                 isRecording ? stopRecording : startRecording
                               }
                               variant="outline"
-                              className={`w-full border-purple-500/30 text-white h-11 sm:h-12 text-sm sm:text-base transition-all duration-300 ${
+                              className={`w-full border-purple-500/30 text-white h-10 sm:h-11 lg:h-12 text-xs sm:text-sm lg:text-base transition-all duration-300 touch-manipulation ${
                                 isRecording
                                   ? "bg-red-500/20 hover:bg-red-500/30 border-red-500/30 animate-pulse"
                                   : "bg-slate-800/50 hover:bg-purple-500/10"
@@ -1073,7 +1078,7 @@ export function GenerateVideoDialog({
                             >
                               {isRecording ? (
                                 <>
-                                  <MicOff className="w-4 h-4 mr-2" />
+                                  <MicOff className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                                   <span className="hidden sm:inline">
                                     Stop Recording
                                   </span>
@@ -1081,7 +1086,7 @@ export function GenerateVideoDialog({
                                 </>
                               ) : (
                                 <>
-                                  <Mic className="w-4 h-4 mr-2" />
+                                  <Mic className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                                   <span className="hidden sm:inline">
                                     Record Audio
                                   </span>
@@ -1163,21 +1168,21 @@ export function GenerateVideoDialog({
                       </div>
 
                       {/* Reference Image */}
-                      <div className="bg-slate-800/50 rounded-2xl p-4 sm:p-6 border border-slate-600/30">
-                        <h3 className="text-lg font-semibold text-white mb-3 flex items-center">
-                          <VideoIcon className="w-5 h-5 mr-2 text-slate-400" />
+                      <div className="bg-slate-800/50 rounded-xl sm:rounded-2xl p-3 sm:p-4 lg:p-6 border border-slate-600/30">
+                        <h3 className="text-base sm:text-lg font-semibold text-white mb-2 sm:mb-3 flex items-center">
+                          <VideoIcon className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-slate-400" />
                           <span className="hidden sm:inline">
                             Reference Image
                           </span>
                           <span className="sm:hidden">Reference</span>
                         </h3>
-                        <div className="border-2 border-dashed border-slate-600 rounded-xl overflow-hidden bg-slate-900/30">
+                        <div className="border-2 border-dashed border-slate-600 rounded-lg sm:rounded-xl overflow-hidden bg-slate-900/30">
                           <Image
                             src={previewImage || "/placeholder.svg"}
                             alt="Reference image for avatar"
                             width={800}
                             height={400}
-                            className="w-full h-auto max-h-48 sm:max-h-64 object-contain"
+                            className="w-full h-auto max-h-40 sm:max-h-48 lg:max-h-64 object-contain"
                             unoptimized
                           />
                         </div>
@@ -1191,11 +1196,11 @@ export function GenerateVideoDialog({
                       <Button
                         onClick={() => handleGenerateClick("talking")}
                         disabled={isGenerating || !talkingText.trim()}
-                        className="w-full h-12 sm:h-16 text-base sm:text-xl font-bold bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600 hover:from-emerald-700 hover:via-green-700 hover:to-teal-700 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                        className="w-full h-11 sm:h-14 lg:h-16 text-base sm:text-lg lg:text-xl font-bold bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600 hover:from-emerald-700 hover:via-green-700 hover:to-teal-700 rounded-xl sm:rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 touch-manipulation"
                       >
                         {isGenerating && currentGenerationType === "talking" ? (
                           <>
-                            <Loader className="w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3 animate-spin" />
+                            <Loader className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 mr-2 sm:mr-3 animate-spin" />
                             <span className="hidden sm:inline">
                               Creating Talking Avatar...
                             </span>
@@ -1203,7 +1208,7 @@ export function GenerateVideoDialog({
                           </>
                         ) : (
                           <>
-                            <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3" />
+                            <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 mr-2 sm:mr-3" />
                             <span className="hidden sm:inline">
                               Generate Talking Video
                             </span>

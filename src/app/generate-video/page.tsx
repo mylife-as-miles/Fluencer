@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import ScriptTextArea from "@/components/ScriptTextArea";
+import SimpleTextArea from "@/components/SimpleTextArea";
 import { BeautifulUploadArea } from "@/components/VideoGenerationComponents/BeautifulUploadArea";
 import { VideoPreview } from "@/components/VideoGenerationComponents/VideoPreview";
 
@@ -128,6 +128,12 @@ export default function GenerateVideo() {
         endpoint = "/api/videogenerator/t2v/pika/";
       } else if (selectedModel === "veo2") {
         endpoint = "/api/videogenerator/t2v/veo2/";
+      } else if (selectedModel === "framepack") {
+        endpoint = "/api/videogenerator/i2v/framepack/";
+      } else if (selectedModel === "hunyuan") {
+        endpoint = "/api/videogenerator/i2v/hunyuan/";
+      } else if (selectedModel === "luma-ray2-flash") {
+        endpoint = "/api/videogenerator/i2v/luma-ray2-flash/";
       }
 
       // Prepare the request body
@@ -150,6 +156,26 @@ export default function GenerateVideo() {
           prompt: scriptText,
           aspect_ratio: "16:9", // Default aspect ratio, could be made configurable
           duration: "8s", // Default duration as per API spec
+        };
+      } else if (selectedModel === "framepack") {
+        // Framepack specific parameters
+        requestBody = {
+          prompt: scriptText,
+          image_url: imageUrl,
+          resolution: "720p", // Default resolution as per API spec
+        };
+      } else if (selectedModel === "hunyuan") {
+        // Hunyuan I2V specific parameters
+        requestBody = {
+          prompt: scriptText,
+          image_url: imageUrl,
+        };
+      } else if (selectedModel === "luma-ray2-flash") {
+        // Luma Ray2 Flash specific parameters
+        requestBody = {
+          prompt: scriptText,
+          image_url: imageUrl,
+          resolution: "720p", // Default resolution as per API spec
         };
       } else {
         // Standard request body for other models
@@ -258,14 +284,12 @@ export default function GenerateVideo() {
       <h2 className="text-3xl font-bold">Video Generation</h2>
       <div className="w-full h-[0.025rem] my-3 bg-muted-foreground" />
       <p className="text-sm text-muted-foreground">
-        Video Generator allows you to generate cinematic sequences with
-        consistent characters, camera motion, and style across multiple shots,
-        from a single prompt and image reference.
+        Create cinematic sequences with consistent characters and smooth motion
+        from a single prompt and image.
       </p>
 
       <div className="flex flex-col my-6 gap-2">
-        <h2 className="text-xl font-bold">Select Mode</h2>
-        <div className="flex gap-3 w-full items-center justify-center">
+        <div className="flex gap-3 w-full items-center justify-center mt-6">
           {styles.map((style) => (
             <motion.button
               key={style}
@@ -286,35 +310,95 @@ export default function GenerateVideo() {
 
       {/* Model Selection */}
       <Select onValueChange={(value) => setSelectedModel(value)}>
-        <SelectTrigger className="w-[250px] ml-auto mt-6">
+        <SelectTrigger className="w-[200px] sm:w-[250px] ml-0 sm:ml-4 my-6 border-brand-border border bg-transparent">
           <SelectValue placeholder="Select a Model" />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
             <SelectLabel>AI Models</SelectLabel>
-            <SelectItem value="wan2.1">Wan 2.1 Pro</SelectItem>
-            <SelectItem value="veo3">
+            <SelectItem
+              value="wan2.1"
+              className="focus:bg-brand-input-background focus:text-brand-text-secondary"
+            >
+              Wan 2.1 Pro
+            </SelectItem>
+            <SelectItem
+              value="veo3"
+              className="focus:bg-brand-input-background focus:text-brand-text-secondary"
+            >
               {activeStyle === "Text To Video" ? "Veo 3.0" : ""}
             </SelectItem>
-            <SelectItem value="kling2.1">Kling 2.1 Master</SelectItem>
-            <SelectItem value="minimax02">Minimax 02</SelectItem>
-            <SelectItem value="seedance1.0">Seedance 1.0 Pro</SelectItem>
+            <SelectItem
+              value="kling2.1"
+              className="focus:bg-brand-input-background focus:text-brand-text-secondary"
+            >
+              Kling 2.1 Master
+            </SelectItem>
+            <SelectItem
+              value="minimax02"
+              className="focus:bg-brand-input-background focus:text-brand-text-secondary"
+            >
+              Minimax 02
+            </SelectItem>
+            <SelectItem
+              value="seedance1.0"
+              className="focus:bg-brand-input-background focus:text-brand-text-secondary"
+            >
+              Seedance 1.0 Pro
+            </SelectItem>
             {activeStyle === "Text To Video" && (
               <>
-                <SelectItem value="ltx-v095">LTX v0.95</SelectItem>
-                <SelectItem value="pika-v21">Pika V2.1</SelectItem>
-                <SelectItem value="veo2">Veo 2</SelectItem>
+                <SelectItem
+                  value="ltx-v095"
+                  className="focus:bg-brand-input-background focus:text-brand-text-secondary"
+                >
+                  LTX v0.95
+                </SelectItem>
+                <SelectItem
+                  value="pika-v21"
+                  className="focus:bg-brand-input-background focus:text-brand-text-secondary"
+                >
+                  Pika V2.1
+                </SelectItem>
+                <SelectItem
+                  value="veo2"
+                  className="focus:bg-brand-input-background focus:text-brand-text-secondary"
+                >
+                  Veo 2
+                </SelectItem>
+              </>
+            )}
+            {activeStyle === "Image To Video" && (
+              <>
+                <SelectItem
+                  value="framepack"
+                  className="focus:bg-brand-input-background focus:text-brand-text-secondary"
+                >
+                  Framepack
+                </SelectItem>
+                <SelectItem
+                  value="hunyuan"
+                  className="focus:bg-brand-input-background focus:text-brand-text-secondary"
+                >
+                  Hunyuan I2V
+                </SelectItem>
+                <SelectItem
+                  value="luma-ray2-flash"
+                  className="focus:bg-brand-input-background focus:text-brand-text-secondary"
+                >
+                  Luma Ray2 Flash
+                </SelectItem>
               </>
             )}
           </SelectGroup>
         </SelectContent>
       </Select>
 
-      <div className="mx-auto w-full min-h-fit h-[60vh] items-start justify-center bg-brand-background hide-scrollbar text-white p-4">
+      <div className="mx-auto w-full max-w-7xl min-h-fit h-[60vh] items-start justify-center bg-brand-background hide-scrollbar text-white p-4">
         {/* Content Area */}
-        <div className="flex flex-col sm:flex-row gap-4 mx-auto">
+        <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 mx-auto w-full">
           {/* Left: Image and prompt */}
-          <div className="flex-1 flex flex-col gap-4">
+          <div className="flex-1 max-w-full lg:max-w-[45%] flex flex-col gap-4">
             {/* Image Upload Section */}
             {activeStyle === "Image To Video" && (
               <motion.div
@@ -350,15 +434,16 @@ export default function GenerateVideo() {
 
             {/* Prompt Section */}
             <motion.div
-              className="flex flex-col mt-3 sm:mt-0 justify-center bg-slate-900 rounded-lg border-none p-4"
+              className="flex flex-col mt-3 lg:mt-0 justify-center bg-transparent rounded-lg border-none p-4"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
-              <ScriptTextArea
-                characterLimit={700}
+              <SimpleTextArea
+                characterLimit={2000}
                 value={scriptText}
                 onChange={setScriptText}
+                placeholder="Describe the video you want to generate..."
               />
             </motion.div>
 
@@ -421,7 +506,7 @@ export default function GenerateVideo() {
 
           {/* Right: Video Preview */}
           <motion.div
-            className="flex-1 mt-4"
+            className="flex-1 max-w-full lg:max-w-[55%] mt-4 lg:mt-0"
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.5 }}
