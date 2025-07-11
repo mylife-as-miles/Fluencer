@@ -3,7 +3,6 @@
 import { FaInfinity } from "react-icons/fa6";
 import { LuCircleHelp } from "react-icons/lu";
 import { useRouter, usePathname } from "next/navigation";
-import { useEffect } from "react";
 import UserAvatar from "./UserAvatar";
 import useAuthStore from "@/lib/authStore";
 import Image from "next/image";
@@ -16,15 +15,8 @@ const Navbar = () => {
   const router = useRouter();
   const pathname = usePathname();
   const userAvatar = useAuthStore((state) => state.userAvatar);
-  const accessToken = useAuthStore((state) => state.accessToken);
   const credits = useCreditStore((state) => state.credits);
-  const fetchCredits = useCreditStore((state) => state.fetchCredits);
 
-  useEffect(() => {
-    if (accessToken) {
-      fetchCredits();
-    }
-  }, [accessToken, fetchCredits]);
   const showNavbar =
     pathname === "/login" ||
     pathname === "/sign-up" ||
@@ -67,7 +59,11 @@ const Navbar = () => {
           <div className="lg:p-3 p-2 border-2 border-brand-border bg-inherit rounded-full flex sm:gap-3 gap-1 justify-center items-center cursor-pointer">
             <p className="md:text-base text-sm flex items-center justify-around">
               <span>
-                {credits === -1 ? <FaInfinity className="md:ml-2" /> : credits}
+                {credits === null
+                  ? "-"
+                  : credits === -1
+                  ? <FaInfinity className="md:ml-2" />
+                  : credits}
               </span>
               <span className="mx-2">Credits</span>{" "}
             </p>

@@ -65,13 +65,30 @@ export default function LoginForm() {
       const successMsg = "Login successful! Redirecting...";
       setSuccessMessage(successMsg);
       toast.success(successMsg);
-      Cookies.set("access_token", access, { expires: expires_in / 86400 }); // expires_in is in seconds
+
+      console.log("expires_in from server (seconds):", expires_in);
+      const now = Date.now();
+      console.log("Date.now() (milliseconds):", now);
+      const expiryTimestamp = now + expires_in * 1000;
+      console.log(
+        "Calculated expiry timestamp (milliseconds):",
+        expiryTimestamp
+      );
+      const cookieExpiryDate = new Date(expiryTimestamp);
+      console.log("Cookie expiry date object:", cookieExpiryDate);
+      console.log(
+        "Value for access_token_expiry cookie:",
+        expiryTimestamp.toString()
+      );
+
+      Cookies.set("access_token", access, { expires: cookieExpiryDate });
+      Cookies.set("access_token_expiry", expiryTimestamp.toString(), {
+        expires: cookieExpiryDate,
+      });
+
       Cookies.set("refresh_token", refresh, { expires: 7 }); // adjust as needed
       Cookies.set("csrf_token", csrf_token, { expires: 7 });
-      const expiryTimestamp = Date.now() + expires_in * 1000;
-      Cookies.set("access_token_expiry", expiryTimestamp.toString(), {
-        expires: 7,
-      });
+
       await fetchCredits();
       router.push("/");
     } catch (error: unknown) {
@@ -90,7 +107,11 @@ export default function LoginForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 text-white">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="space-y-4 text-white"
+      method="POST"
+    >
       <div>
         <Label htmlFor="email">Email</Label>
         <Input

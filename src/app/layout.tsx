@@ -10,6 +10,7 @@ import { GenerateVideoLoading } from "@/components/GenerateVideoLoading";
 import TutorialPopover from "@/components/TutorialPopover";
 import { SidebarWrapper } from "@/components/sidebar/SidebarWrapper";
 import Script from "next/script";
+import ProfileFetcher from "@/components/ProfileFetcher";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -94,6 +95,7 @@ export default function RootLayout({
             },
           })}
         </Script>
+        <ProfileFetcher />
         <SidebarWrapper>
           <Navbar />
           <AudioRecorderProvider>

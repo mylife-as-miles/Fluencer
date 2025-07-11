@@ -39,7 +39,7 @@ const data = {
   navMain: [
     {
       title: "My Influencers",
-      url: "/myinfluencer",
+      url: "/",
       icon: Star,
       isActive: true,
       items: [
