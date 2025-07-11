@@ -339,12 +339,12 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
                                         size="xs"
                                         className="justify-start"
                                     />
-                                    <div className="text-[10px] text-gray-300/90 mt-1">
+                                    <div className="text-xs text-gray-300/90 mt-1">
                                       {group.count} style{group.count !== 1 ? 's' : ''}
                                     </div>
                                   </div>
 
-                                  <div className="absolute -bottom-1 left-0 right-0 px-2 pb-1 pt-4">
+                                  <div className="absolute -bottom-1 left-0 right-0 px-2 pb-1 py-4">
                                     <div className="font-medium text-sm text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
                                       {group.name}
                                     </div>
