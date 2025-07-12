@@ -52,10 +52,11 @@ const PromptSection: React.FC<PromptSectionProps> = ({
   const aspectOptions = ["9:16", "16:9", "1:1"];
 
   return (
-    <div className="w-full md:w-2/5 bg-dark-gradient text-white h-full rounded-lg p-8 space-y-6 border border-blue-950/80">
+    <div className="w-full md:w-2/5 bg-dark-gradient text-white h-full rounded-lg p-8 space-y-6 border border-blue-950/80 overflow-scroll">
       <h2 className="text-2xl font-bold text-white">Create New Character</h2>
       <p className="text-sm text-gray-300">
-        Describe your character&apos;s appearance and style to generate an image.
+        Describe your character&apos;s appearance and style to generate an
+        image.
       </p>
 
       <div className="border border-brand-border p-3 rounded-lg space-y-4">
@@ -84,6 +85,7 @@ const PromptSection: React.FC<PromptSectionProps> = ({
               <SelectValue placeholder="Select age" />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="Child">Child</SelectItem>
               <SelectItem value="Young Adult">Young Adult</SelectItem>
               <SelectItem value="Adult">Adult</SelectItem>
               <SelectItem value="Senior">Senior</SelectItem>
@@ -140,13 +142,13 @@ const PromptSection: React.FC<PromptSectionProps> = ({
         <RadioGroup
           value={aspectRatio}
           onValueChange={setAspectRatio}
-          className="flex gap-4"
+          className="flex flex-wrap gap-2 sm:gap-4 w-full"
         >
           {aspectOptions.map((opt) => (
             <label
               key={opt}
               htmlFor={`asp-${opt}`}
-              className={`cursor-pointer flex items-center gap-2 p-3 rounded-lg border w-full justify-center ${
+              className={`cursor-pointer flex items-center gap-2 p-3 rounded-lg border flex-1 min-w-[110px] max-w-full basis-1/3 justify-center ${
                 aspectRatio === opt
                   ? "bg-slate-700 border-slate-600"
                   : "bg-transparent border-brand-border"
@@ -186,7 +188,7 @@ const PromptSection: React.FC<PromptSectionProps> = ({
       {/* Custom Generate Character button: validate inputs before firing onGenerate */}
       <Button
         variant="default"
-        className="text-white sm:font-bold md:text-xl sm:text-lg bg-gradient-to-tr from-brand-accent-blue via-brand-button-start to-brand-button-end py-7 sm:px-4 px-1 w-full hover:scale-105 transition-all ease-in-out min-w-fit"
+        className="text-white font-bold md:text-xl sm:text-lg bg-gradient-to-tr from-brand-accent-blue via-brand-button-start to-brand-button-end py-7 sm:px-4 px-1 w-full max-w-full hover:scale-105 transition-all ease-in-out overflow-hidden text-ellipsis whitespace-nowrap h-[60px] min-h-[60px] flex items-center justify-center"
         onClick={() => {
           if (isLoading) return;
           const missing: string[] = [];
@@ -209,14 +211,16 @@ const PromptSection: React.FC<PromptSectionProps> = ({
       >
         {isLoading && <FaSpinner className="animate-spin mr-2" />}
         {isLoading ? (
-          "Generating..."
+          <span className="truncate block w-full text-center">
+            Generating...
+          </span>
         ) : (
-          <p className="flex sm:flex-row flex-col sm:gap-4 gap-1 items-center justify-center">
-            Generate Character
-            <span className="flex justify-center items-center gap-2">
+          <span className="flex sm:flex-row flex-col md:flex-col lg:flex-row sm:gap-4 md:gap-1 lg:gap-4 gap-1 items-center justify-center w-full truncate">
+            <span className="truncate">Generate Character</span>
+            <span className="flex justify-center items-center gap-2 shrink-0">
               <FaCoins /> 50{" "}
             </span>
-          </p>
+          </span>
         )}
       </Button>
       {/* View Previews button */}
