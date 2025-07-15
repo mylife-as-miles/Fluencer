@@ -16,7 +16,8 @@ import {
 import AvatarPickerDialog from "@/components/MyAdsComponents/AvatarPickerDialog";
 import { Button } from "@/components/ui/button";
 import { BsArrowRepeat } from "react-icons/bs";
-import SimpleTextArea from "@/components/SimpleTextArea";
+import { ImCoinDollar } from "react-icons/im";
+import ScriptTextArea from "@/components/ScriptTextArea";
 import { GenerateVideoDialog } from "@/components/MyAdsComponents/GenerateVideoDialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
@@ -30,6 +31,16 @@ interface AspectRatioOption {
   label: string;
   value: string;
   icon: React.ReactNode;
+}
+
+interface ApiError extends Error {
+  response?: {
+    status?: number;
+    data?: {
+      error?: string;
+      error_details?: string;
+    };
+  };
 }
 
 export default function MyAdsGenerator(): React.ReactNode {
@@ -151,7 +162,7 @@ export default function MyAdsGenerator(): React.ReactNode {
         return;
       }
 
-      // Prepare the request payload
+      // Prepare the request payload according to API spec
       const payload = {
         prompt: scriptText.trim(),
         aspect_ratio: aspectRatio || "1:1", // Ensure aspect_ratio has a default
@@ -162,7 +173,7 @@ export default function MyAdsGenerator(): React.ReactNode {
 
       console.log("🚀 Sending payload:", payload); // Debug log
 
-      // Make the API call
+      // Make the API call to submit the task
       const response = await api.post(
         "/api/myproduct/multi-image-list/generate/",
         payload
@@ -170,38 +181,27 @@ export default function MyAdsGenerator(): React.ReactNode {
 
       console.log("📥 Response:", response.data); // Debug log
 
-      if (response.data.error) {
-        toast.error(response.data.error);
-        return;
-      }
-
-      if (response.data.output && response.data.output.length > 0) {
-        setImageUrl(response.data.output[0]);
-        toast.success("Image generated successfully!");
+      if (response.data?.task_id) {
+        toast.success("Image generation started");
+        // Start polling for the task status
+        await pollImageStatus(response.data.task_id);
       } else {
-        toast.error("No images were generated");
+        toast.error("Failed to start image generation");
+        setIsGenerating(false);
       }
     } catch (err: unknown) {
       console.error("❌ Error generating image:", err);
 
-      const error = err as {
-        response?: {
-          status?: number;
-          data?: {
-            error?: string;
-            details?: string;
-            message?: string;
-          };
-        };
-        message?: string;
-      };
+      const error = err as ApiError;
 
       // User-friendly error messages
-      let userMessage = "Oops! Something went wrong while creating your image.";
+      let userMessage = "Failed to generate image";
 
       if (error.response?.status === 400) {
         userMessage =
           "Please check your inputs and try again. Make sure your images are clear and your prompt is descriptive.";
+      } else if (error.response?.status === 401) {
+        userMessage = "Authentication failed. Please log in and try again.";
       } else if (error.response?.status === 500) {
         userMessage =
           "Our image generation service is temporarily unavailable. Please try again in a few moments.";
@@ -211,24 +211,101 @@ export default function MyAdsGenerator(): React.ReactNode {
       } else if (error.response?.status === 413) {
         userMessage =
           "Your images are too large. Please use smaller images and try again.";
-      } else if (
-        error.message?.includes("Network Error") ||
-        error.message?.includes("fetch")
-      ) {
+      } else if (error.response?.data?.error_details) {
+        if (error.response.data.error_details.includes("safety")) {
+          userMessage =
+            "Your content didn't pass our safety guidelines. Please try a different prompt or images.";
+        } else if (error.response.data.error_details.includes("validation")) {
+          userMessage =
+            "There's an issue with your input format. Please check your images and prompt.";
+        }
+      } else if (!navigator.onLine) {
         userMessage =
           "Connection issue detected. Please check your internet and try again.";
-      } else if (error.response?.data?.details?.includes("safety")) {
-        userMessage =
-          "Your content didn't pass our safety guidelines. Please try a different prompt or images.";
-      } else if (error.response?.data?.details?.includes("validation")) {
-        userMessage =
-          "There's an issue with your input format. Please check your images and prompt.";
       }
 
       toast.error(userMessage);
-    } finally {
       setIsGenerating(false);
     }
+  };
+
+  const pollImageStatus = async (taskId: string) => {
+    const RETRY_DELAY = 3000; // Poll every 3 seconds
+
+    const poll = async () => {
+      try {
+        const response = await api.get(
+          `/api/myproduct/multi-image-list/${taskId}/status/`
+        );
+        const data = response.data;
+
+        console.log("📊 Task status:", data); // Debug log
+
+        const status = data.status?.toUpperCase();
+
+        switch (status) {
+          case "SUCCESS":
+          case "COMPLETED":
+            toast.success("Image generation completed");
+            setIsGenerating(false);
+
+            if (data.result?.output) {
+              // Handle array or single output
+              const output = Array.isArray(data.result.output)
+                ? data.result.output[0]
+                : data.result.output;
+              setImageUrl(output);
+            } else {
+              console.error("No output in response:", data);
+              toast.error("Image generated but no URL returned");
+            }
+            break;
+
+          case "SUBMITTED":
+          case "PROCESSING":
+          case "PENDING":
+          case "IN_PROGRESS":
+            toast.info(`Generating image... (${status.toLowerCase()})`, {
+              id: "image-generation-progress",
+              duration: 2000,
+            });
+
+            // Continue polling without retry limit
+            setTimeout(poll, RETRY_DELAY);
+            break;
+
+          case "FAILURE":
+          case "FAILED":
+            toast.error(
+              `Generation failed: ${
+                data.error_details || data.result?.error || "Unknown error"
+              }`
+            );
+            setIsGenerating(false);
+            break;
+
+          default:
+            console.warn("Unusual status:", status, data);
+            // Continue polling for unusual statuses too
+            setTimeout(poll, RETRY_DELAY);
+        }
+      } catch (error: unknown) {
+        console.error("Polling error:", error);
+        const apiError = error as ApiError;
+
+        if (apiError.response?.status === 404) {
+          toast.error("Generation session not found. Please try again.");
+          setIsGenerating(false);
+        } else {
+          console.log("Retrying after network error...");
+          // Continue polling even after network errors
+          setTimeout(poll, RETRY_DELAY);
+        }
+      }
+    };
+
+    // Start polling
+    poll();
   };
 
   return (
@@ -456,20 +533,16 @@ export default function MyAdsGenerator(): React.ReactNode {
                 <Button
                   size="sm"
                   className="flex gap-1 cursor-pointer"
-                  onClick={() => {
-                    setScriptText("");
-                  }}
-                  disabled={!scriptText.trim()}
+                  onClick={() => console.log("Rewrite clicked")}
                 >
                   <BsArrowRepeat />
                   <span>Rewrite</span>
                 </Button>
               </div>
-              <SimpleTextArea
+              <ScriptTextArea
                 characterLimit={700}
                 value={scriptText}
                 onChange={(value: string) => setScriptText(value)}
-                placeholder="Describe the ad image you want to generate..."
               />
 
               <div className="flex flex-col gap-2 my-4">
@@ -494,7 +567,7 @@ export default function MyAdsGenerator(): React.ReactNode {
                 </div>
               </div>
 
-              <div className="mt-3">
+              <div className="flex flex-col mt-3">
                 <Button
                   className="text-white font-bold sm:text-xl bg-gradient-to-tr from-brand-accent-blue via-brand-button-start to-brand-button-end sm:py-7 py-4 w-full hover:scale-105 transition-all ease-in-out"
                   onClick={handleGenerateImage}
@@ -603,7 +676,7 @@ export default function MyAdsGenerator(): React.ReactNode {
                 transition={{ delay: 0.5 }}
               >
                 <motion.button
-                  className="text-white font-bold bg-gradient-to-tr from-brand-accent-blue via-brand-button-start to-brand-button-end p-2 w-full hover:scale-105 transition-all ease-in-out rounded-lg"
+                  className="text-white font-bold bg-gradient-to-tr from-brand-accent-blue via-brand-button-start to-brand-button-end p-2 w-full hover:scale-105 transition-all ease-in-out rounded-md"
                   onClick={handleGenerateVideo}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}

@@ -4,22 +4,10 @@ import React, { useRef, useState } from "react";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import api from "@/lib/api";
 import Cookies from "js-cookie";
-import { Loader } from "lucide-react";
 import { toast } from "sonner";
-import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import SimpleTextArea from "@/components/SimpleTextArea";
-import { BeautifulUploadArea } from "@/components/VideoGenerationComponents/BeautifulUploadArea";
-import { VideoPreview } from "@/components/VideoGenerationComponents/VideoPreview";
+import { motion } from "framer-motion";
+import VideoGenerationSection from "@/components/VideoGenerationComponents/VideoGenerationSection";
+import VideoPreviewSection from "@/components/VideoGenerationComponents/VideoPreviewSection";
 
 export default function GenerateVideo() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -275,250 +263,31 @@ export default function GenerateVideo() {
   };
 
   return (
-    <motion.div
-      className="w-full min-h-fit h-[90vh] items-start justify-center bg-brand-background hide-scrollbar text-white p-4 py-10"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-    >
-      <h2 className="text-3xl font-bold">Video Generation</h2>
-      <div className="w-full h-[0.025rem] my-3 bg-muted-foreground" />
-      <p className="text-sm text-muted-foreground">
-        Create cinematic sequences with consistent characters and smooth motion
-        from a single prompt and image.
-      </p>
+    <div className="w-full min-h-screen bg-brand-background hide-scrollbar">
+      <div className="flex md:flex-row flex-col p-2 md:p-10 gap-4 hide-scrollbar md:h-[90vh]">
+        <VideoGenerationSection
+          activeStyle={activeStyle}
+          setActiveStyle={setActiveStyle}
+          selectedModel={selectedModel}
+          setSelectedModel={setSelectedModel}
+          imageUrl={imageUrl}
+          uploading={uploading}
+          scriptText={scriptText}
+          setScriptText={setScriptText}
+          isGenerating={isGenerating}
+          onGenerateVideo={generateVideo}
+          onUploadClick={handleUploadClick}
+          onClearImage={handleClearImage}
+          fileInputRef={fileInputRef}
+          onFileUpload={handleFileUpload}
+        />
 
-      <div className="flex flex-col my-6 gap-2">
-        <div className="flex gap-3 w-full items-center justify-center mt-6">
-          {styles.map((style) => (
-            <motion.button
-              key={style}
-              onClick={() => setActiveStyle(style)}
-              className={`text-white px-4 w-full py-2 rounded-lg transition-all ${
-                activeStyle === style
-                  ? "bg-brand-button-start"
-                  : "border border-brand-border bg-slate-900"
-              }`}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              {style}
-            </motion.button>
-          ))}
-        </div>
+        <VideoPreviewSection
+          videoUrl={videoUrl}
+          imageUrl={imageUrl}
+          isGenerating={isGenerating}
+        />
       </div>
-
-      {/* Model Selection */}
-      <Select onValueChange={(value) => setSelectedModel(value)}>
-        <SelectTrigger className="w-[200px] sm:w-[250px] ml-0 sm:ml-4 my-6 border-brand-border border bg-transparent">
-          <SelectValue placeholder="Select a Model" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectLabel>AI Models</SelectLabel>
-            <SelectItem
-              value="wan2.1"
-              className="focus:bg-brand-input-background focus:text-brand-text-secondary"
-            >
-              Wan 2.1 Pro
-            </SelectItem>
-            <SelectItem
-              value="veo3"
-              className="focus:bg-brand-input-background focus:text-brand-text-secondary"
-            >
-              {activeStyle === "Text To Video" ? "Veo 3.0" : ""}
-            </SelectItem>
-            <SelectItem
-              value="kling2.1"
-              className="focus:bg-brand-input-background focus:text-brand-text-secondary"
-            >
-              Kling 2.1 Master
-            </SelectItem>
-            <SelectItem
-              value="minimax02"
-              className="focus:bg-brand-input-background focus:text-brand-text-secondary"
-            >
-              Minimax 02
-            </SelectItem>
-            <SelectItem
-              value="seedance1.0"
-              className="focus:bg-brand-input-background focus:text-brand-text-secondary"
-            >
-              Seedance 1.0 Pro
-            </SelectItem>
-            {activeStyle === "Text To Video" && (
-              <>
-                <SelectItem
-                  value="ltx-v095"
-                  className="focus:bg-brand-input-background focus:text-brand-text-secondary"
-                >
-                  LTX v0.95
-                </SelectItem>
-                <SelectItem
-                  value="pika-v21"
-                  className="focus:bg-brand-input-background focus:text-brand-text-secondary"
-                >
-                  Pika V2.1
-                </SelectItem>
-                <SelectItem
-                  value="veo2"
-                  className="focus:bg-brand-input-background focus:text-brand-text-secondary"
-                >
-                  Veo 2
-                </SelectItem>
-              </>
-            )}
-            {activeStyle === "Image To Video" && (
-              <>
-                <SelectItem
-                  value="framepack"
-                  className="focus:bg-brand-input-background focus:text-brand-text-secondary"
-                >
-                  Framepack
-                </SelectItem>
-                <SelectItem
-                  value="hunyuan"
-                  className="focus:bg-brand-input-background focus:text-brand-text-secondary"
-                >
-                  Hunyuan I2V
-                </SelectItem>
-                <SelectItem
-                  value="luma-ray2-flash"
-                  className="focus:bg-brand-input-background focus:text-brand-text-secondary"
-                >
-                  Luma Ray2 Flash
-                </SelectItem>
-              </>
-            )}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-
-      <div className="mx-auto w-full max-w-7xl min-h-fit h-[60vh] items-start justify-center bg-brand-background hide-scrollbar text-white p-4">
-        {/* Content Area */}
-        <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 mx-auto w-full">
-          {/* Left: Image and prompt */}
-          <div className="flex-1 max-w-full lg:max-w-[45%] flex flex-col gap-4">
-            {/* Image Upload Section */}
-            {activeStyle === "Image To Video" && (
-              <motion.div
-                className="space-y-4"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-              >
-                <div className="flex flex-col ">
-                  <h2 className="text-xl font-bold">Character Image</h2>
-                  <p className="text-sm text-slate-300">
-                    It is recommended that your character is against a white or
-                    plain background for best results.
-                  </p>
-                </div>
-
-                <BeautifulUploadArea
-                  imageUrl={imageUrl}
-                  uploading={uploading}
-                  onUpload={handleUploadClick}
-                  onClear={handleClearImage}
-                />
-
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handleFileUpload}
-                />
-              </motion.div>
-            )}
-
-            {/* Prompt Section */}
-            <motion.div
-              className="flex flex-col mt-3 lg:mt-0 justify-center bg-transparent rounded-lg border-none p-4"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              <SimpleTextArea
-                characterLimit={2000}
-                value={scriptText}
-                onChange={setScriptText}
-                placeholder="Describe the video you want to generate..."
-              />
-            </motion.div>
-
-            <p className="text-sm text-muted-foreground">
-              Describe the scene, character actions, camera angles, and any
-              specific details you want to see in the video.
-            </p>
-
-            {/* Generate Button */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-            >
-              <Button
-                onClick={generateVideo}
-                disabled={
-                  isGenerating ||
-                  !scriptText ||
-                  (activeStyle === "Image To Video" && !imageUrl) ||
-                  !selectedModel
-                }
-                className="text-white font-bold sm:text-xl bg-gradient-to-tr from-brand-accent-blue via-brand-button-start to-brand-button-end sm:py-7 py-4 w-full hover:scale-105 transition-all ease-in-out"
-              >
-                <AnimatePresence mode="wait">
-                  {isGenerating ? (
-                    <motion.div
-                      key="generating"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="flex items-center gap-2"
-                    >
-                      <motion.div
-                        animate={{ rotate: 360 }}
-                        transition={{
-                          duration: 1,
-                          repeat: Infinity,
-                          ease: "linear",
-                        }}
-                      >
-                        <Loader className="w-6 h-6 text-purple-500" />
-                      </motion.div>
-                      <span>Generating...</span>
-                    </motion.div>
-                  ) : (
-                    <motion.span
-                      key="generate"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                    >
-                      Generate Video
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </Button>
-            </motion.div>
-          </div>
-
-          {/* Right: Video Preview */}
-          <motion.div
-            className="flex-1 max-w-full lg:max-w-[55%] mt-4 lg:mt-0"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.5 }}
-          >
-            <VideoPreview
-              videoUrl={videoUrl}
-              imageUrl={imageUrl ? imageUrl : ""}
-              isGenerating={isGenerating}
-            />
-          </motion.div>
-        </div>
-      </div>
-    </motion.div>
+    </div>
   );
 }

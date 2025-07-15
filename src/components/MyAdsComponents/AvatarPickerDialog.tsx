@@ -545,7 +545,7 @@ const AvatarPickerDialog: React.FC<AvatarPickerDialogProps> = ({
             Cancel
           </Button>
           <Button
-            className="bg-brand-accent-cyan rounded-xl w-full sm:w-auto order-1 sm:order-2"
+            className="bg-brand-button-end rounded-xl w-full sm:w-auto order-1 sm:order-2"
             variant="default"
             onClick={handleConfirm}
             disabled={!selectedAvatar || isLoading}
