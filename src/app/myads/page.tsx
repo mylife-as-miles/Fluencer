@@ -16,7 +16,6 @@ import {
 import AvatarPickerDialog from "@/components/MyAdsComponents/AvatarPickerDialog";
 import { Button } from "@/components/ui/button";
 import { BsArrowRepeat } from "react-icons/bs";
-import { ImCoinDollar } from "react-icons/im";
 import ScriptTextArea from "@/components/ScriptTextArea";
 import { GenerateVideoDialog } from "@/components/MyAdsComponents/GenerateVideoDialog";
 import { motion, AnimatePresence } from "framer-motion";

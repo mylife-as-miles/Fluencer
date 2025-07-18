@@ -5,13 +5,11 @@ import { uploadToCloudinary } from "@/lib/cloudinary";
 import api from "@/lib/api";
 import Cookies from "js-cookie";
 import { toast } from "sonner";
-import { motion } from "framer-motion";
 import VideoGenerationSection from "@/components/VideoGenerationComponents/VideoGenerationSection";
 import VideoPreviewSection from "@/components/VideoGenerationComponents/VideoPreviewSection";
 
 export default function GenerateVideo() {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const styles = ["Image To Video", "Text To Video"];
   const [activeStyle, setActiveStyle] = useState("Image To Video");
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
