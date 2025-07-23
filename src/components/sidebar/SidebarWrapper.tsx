@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import { SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 
 interface SidebarWrapperProps {
@@ -24,9 +24,9 @@ export function SidebarWrapper({ children }: SidebarWrapperProps) {
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
         <AppSidebar />
-        <div className="flex-1 flex flex-col w-full overflow-auto">
+        <SidebarInset className="flex-1 flex flex-col w-full overflow-auto">
           {children}
-        </div>
+        </SidebarInset>
       </div>
     </SidebarProvider>
   );

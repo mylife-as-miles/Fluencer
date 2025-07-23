@@ -3,13 +3,13 @@ import api from "./api";
 import { toast } from "sonner";
 
 interface CreditState {
-  credits: number;
+  credits: number | null; // Allow null for initial state
   setCredits: (credits: number) => void;
   fetchCredits: () => Promise<void>; // Add fetchCredits function signature
 }
 
 const useCreditStore = create<CreditState>((set) => ({
-  credits: 0, // Initial credits, will be updated by fetchCredits
+  credits: null, // Initial credits, will be updated by fetchCredits
   setCredits: (credits) => set({ credits }),
   // Implement fetchCredits function
   fetchCredits: async () => {
