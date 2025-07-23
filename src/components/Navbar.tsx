@@ -24,7 +24,7 @@ const Navbar = () => {
 
   if (!showNavbar) {
     return (
-      <div className="w-full bg-inherit md:h-20 h-16 text-brand-text-primary flex items-center md:justify-between md:px-8 px-4 border-b-[1px] border-brand-border">
+      <div className="w-full bg-brand-background md:h-20 h-16 text-brand-text-primary flex items-center md:justify-between md:px-8 px-4 border-b-[1px] border-brand-border">
         <div className="flex md:gap-10 items-center w-2/3">
           <div
             onClick={() => {
@@ -59,11 +59,13 @@ const Navbar = () => {
           <div className="lg:p-3 p-2 border-2 border-brand-border bg-inherit rounded-full flex sm:gap-3 gap-1 justify-center items-center cursor-pointer">
             <p className="md:text-base text-sm flex items-center justify-around">
               <span>
-                {credits === null
-                  ? "-"
-                  : credits === -1
-                  ? <FaInfinity className="md:ml-2" />
-                  : credits}
+                {credits === null ? (
+                  "-"
+                ) : credits === -1 ? (
+                  <FaInfinity className="md:ml-2" />
+                ) : (
+                  credits
+                )}
               </span>
               <span className="mx-2">Credits</span>{" "}
             </p>
