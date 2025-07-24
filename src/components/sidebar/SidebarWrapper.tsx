@@ -24,7 +24,7 @@ export function SidebarWrapper({ children }: SidebarWrapperProps) {
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
         <AppSidebar />
-        <SidebarInset className="flex-1 flex flex-col w-full overflow-auto">
+        <SidebarInset className="flex-1 flex flex-col w-full overflow-auto bg-brand-background">
           {children}
         </SidebarInset>
       </div>
