@@ -25,6 +25,8 @@ const registerSchema = z
     confirmPassword: z.string().min(8, {
       message: "Confirm password must be at least 8 characters long",
     }),
+  // Optional AppSumo code when used on /appsumo/signup
+  appsumoCode: z.string().optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",
@@ -33,7 +35,11 @@ const registerSchema = z
 
 type RegisterInput = z.infer<typeof registerSchema>;
 
-export default function RegisterForm() {
+interface RegisterFormProps {
+  showAppsumoCode?: boolean;
+}
+
+export default function RegisterForm({ showAppsumoCode = false }: RegisterFormProps) {
   const {
     register,
     handleSubmit,
@@ -62,7 +68,16 @@ export default function RegisterForm() {
     setErrorMessage("");
     setSuccessMessage("");
     try {
-      const response = await api.post("/api/auth/register/", data);
+      const payload: Record<string, unknown> = {
+        email: data.email,
+        password: data.password,
+        confirmPassword: data.confirmPassword,
+      };
+      if (showAppsumoCode && data.appsumoCode) {
+        // Send under a backend-friendly key (snake_case)
+        payload["appsumo_code"] = data.appsumoCode;
+      }
+      const response = await api.post("/api/auth/register/", payload);
       setSuccessMessage(
         "Registration successful! Please check your email for a verification link. Check your spam folder if you do not see it."
       );
@@ -152,6 +167,19 @@ export default function RegisterForm() {
           <p className="text-red-500 mt-1">{errors.confirmPassword.message}</p>
         )}
       </div>
+      {showAppsumoCode && (
+        <div>
+          <Label htmlFor="appsumoCode">AppSumo Code</Label>
+          <Input
+            type="text"
+            id="appsumoCode"
+            {...register("appsumoCode")}
+          />
+          {errors.appsumoCode && (
+            <p className="text-red-500 mt-1">{errors.appsumoCode.message}</p>
+          )}
+        </div>
+      )}
       {errorMessage && <p className="text-red-500">{errorMessage}</p>}
       {successMessage && <p className="text-green-500">{successMessage}</p>}
       <Button

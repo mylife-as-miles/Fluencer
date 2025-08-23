@@ -13,7 +13,8 @@ export function SidebarWrapper({ children }: SidebarWrapperProps) {
   const pathname = usePathname();
   const isAuth =
     pathname === "/login" ||
-    pathname === "/sign-up" ||
+  pathname === "/sign-up" ||
+  pathname === "/appsumo/signup" ||
     pathname.startsWith("/password-reset");
 
   if (isAuth) {

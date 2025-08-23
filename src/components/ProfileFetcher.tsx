@@ -21,6 +21,7 @@ export default function ProfileFetcher() {
   const isPublicPage =
     pathname.startsWith("/login") ||
     pathname.startsWith("/sign-up") ||
+  pathname.startsWith("/appsumo/signup") ||
     pathname.startsWith("/password-reset");
 
   useEffect(() => {

@@ -19,7 +19,8 @@ const Navbar = () => {
 
   const showNavbar =
     pathname === "/login" ||
-    pathname === "/sign-up" ||
+  pathname === "/sign-up" ||
+  pathname === "/appsumo/signup" ||
     pathname.startsWith("/password-reset");
 
   if (!showNavbar) {
