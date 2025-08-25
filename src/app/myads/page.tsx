@@ -128,12 +128,39 @@ export default function MyAdsGenerator(): React.ReactNode {
     }
   };
 
-  const handleDownload = (): void => {
+  const handleDownload = async (): Promise<void> => {
     if (!previewImage) return;
-    const link: HTMLAnchorElement = document.createElement("a");
-    link.href = previewImage;
-    link.download = "preview.jpg";
-    link.click();
+
+    // Try to fetch the image as a blob and force a download. This works even for
+    // images that would otherwise open in a new tab. If fetch fails (CORS or
+    // network), fall back to opening the image in a new tab so the user can
+    // manually save it.
+    try {
+      const res = await fetch(previewImage);
+      if (!res.ok) throw new Error(`Failed to fetch image: ${res.status}`);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.style.display = "none";
+      a.href = url;
+
+      // Try to derive a filename from the URL; default to preview.png
+      const filenameMatch = (previewImage || "").split("/").pop();
+      const filename = filenameMatch
+        ? filenameMatch.split("?")[0]
+        : "preview.png";
+      a.download = filename || "preview.png";
+
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      // Release memory
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Download failed, opening image in new tab instead:", err);
+      // Fallback: open image in new tab so user can save it manually
+      window.open(previewImage, "_blank", "noopener,noreferrer");
+    }
   };
 
   const handleGenerateImage = async () => {
@@ -165,7 +192,10 @@ export default function MyAdsGenerator(): React.ReactNode {
       const payload = {
         prompt: scriptText.trim(),
         aspect_ratio: aspectRatio || "1:1", // Ensure aspect_ratio has a default
+        // Backend expects `image_urls` (validation error showed this field required).
+        // Keep `input_images` for backward compatibility.
         input_images: validImages,
+        image_urls: validImages,
         output_format: "png",
         safety_tolerance: 2,
       };
@@ -248,16 +278,49 @@ export default function MyAdsGenerator(): React.ReactNode {
             toast.success("Image generation completed");
             setIsGenerating(false);
 
-            if (data.result?.output) {
-              // Handle array or single output
-              const output = Array.isArray(data.result.output)
-                ? data.result.output[0]
-                : data.result.output;
-              setImageUrl(output);
-            } else {
-              console.error("No output in response:", data);
-              toast.error("Image generated but no URL returned");
+            try {
+              const result = data.result || {};
+
+              // Prefer the documented `result.images` array (objects with `url`)
+              let foundUrl: string | null = null;
+
+              if (Array.isArray(result.images) && result.images.length > 0) {
+                const firstImage = result.images[0] as any;
+                foundUrl = firstImage?.url || firstImage?.image_url || null;
+              }
+
+              // Fallback to `result.output` which some endpoints may return
+              if (!foundUrl && result.output) {
+                const out = Array.isArray(result.output)
+                  ? result.output[0]
+                  : result.output;
+
+                if (typeof out === "string") {
+                  foundUrl = out;
+                } else if (out && typeof out === "object") {
+                  foundUrl = out.url || out.image_url || null;
+                }
+              }
+
+              if (foundUrl) {
+                console.log(
+                  "✅ Extracted image URL from task result:",
+                  foundUrl
+                );
+                setImageUrl(foundUrl);
+              } else {
+                console.error("No image URL found in task result:", data);
+                toast.error("Image generated but no URL returned");
+              }
+            } catch (e) {
+              console.error(
+                "Error extracting image URL from task result:",
+                e,
+                data
+              );
+              toast.error("Image generated but failed to read output");
             }
+
             break;
 
           case "SUBMITTED":
