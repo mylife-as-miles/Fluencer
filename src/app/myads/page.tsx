@@ -42,6 +42,15 @@ interface ApiError extends Error {
   };
 }
 
+interface GeneratedImageObject {
+  url?: string;
+  image_url?: string; // some backends might use image_url
+  width?: number;
+  height?: number;
+  content_type?: string;
+  [key: string]: unknown;
+}
+
 export default function MyAdsGenerator(): React.ReactNode {
   const [scriptText, setScriptText] = useState<string>("");
   const [avatarDialogOpen, setAvatarDialogOpen] = useState<boolean>(false);
@@ -285,8 +294,8 @@ export default function MyAdsGenerator(): React.ReactNode {
               let foundUrl: string | null = null;
 
               if (Array.isArray(result.images) && result.images.length > 0) {
-                const firstImage = result.images[0] as any;
-                foundUrl = firstImage?.url || firstImage?.image_url || null;
+                const firstImage = result.images[0] as GeneratedImageObject;
+                foundUrl = firstImage.url || firstImage.image_url || null;
               }
 
               // Fallback to `result.output` which some endpoints may return

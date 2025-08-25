@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -88,16 +89,13 @@ export default function RegisterForm({
       // AppSumo endpoint returns 201 with tokens (access, refresh) — handle it
       if (response.status === 201) {
         const { access, refresh, message } = response.data || {};
-        if (access) {
-          // Persist tokens similarly to login flow
-          // Set minimal cookies for client-side flows; server should set Secure HttpOnly cookies
+        if (access && typeof window !== "undefined") {
+          // Persist tokens similarly to login flow (client-side only)
           try {
-            // eslint-disable-next-line @typescript-eslint/no-var-requires
-            const Cookies = require("js-cookie");
             Cookies.set("access_token", access, { expires: 7 });
             if (refresh) Cookies.set("refresh_token", refresh, { expires: 7 });
           } catch {
-            // ignore cookie set errors in server-side rendering contexts
+            // ignore cookie set errors (e.g., disabled cookies)
           }
         }
 
@@ -116,7 +114,9 @@ export default function RegisterForm({
     } catch (error: unknown) {
       // Axios error handling
       if (typeof error === "object" && error !== null) {
-        const err = error as { response?: { status?: number; data?: any } };
+        const err = error as {
+          response?: { status?: number; data?: { error?: string } };
+        };
         const status = err.response?.status;
         if (status === 409) {
           setErrorMessage("Conflict: email or code already used.");
