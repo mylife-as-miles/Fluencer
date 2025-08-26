@@ -116,7 +116,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <Sidebar
-      className="border-r-0 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 relative"
+      className="border-r-0 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 fixed"
       collapsible="icon"
       {...props}
     >

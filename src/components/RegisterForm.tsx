@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -25,6 +26,8 @@ const registerSchema = z
     confirmPassword: z.string().min(8, {
       message: "Confirm password must be at least 8 characters long",
     }),
+    // Optional AppSumo code when used on /appsumo/signup
+    appsumoCode: z.string().optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",
@@ -33,7 +36,15 @@ const registerSchema = z
 
 type RegisterInput = z.infer<typeof registerSchema>;
 
-export default function RegisterForm() {
+interface RegisterFormProps {
+  showAppsumoCode?: boolean;
+  submitUrl?: string;
+}
+
+export default function RegisterForm({
+  showAppsumoCode = false,
+  submitUrl = "/api/auth/register/",
+}: RegisterFormProps) {
   const {
     register,
     handleSubmit,
@@ -47,7 +58,7 @@ export default function RegisterForm() {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const router = useRouter();
 
   const togglePasswordVisibility = () => {
@@ -62,26 +73,66 @@ export default function RegisterForm() {
     setErrorMessage("");
     setSuccessMessage("");
     try {
-      const response = await api.post("/api/auth/register/", data);
-      setSuccessMessage(
-        "Registration successful! Please check your email for a verification link. Check your spam folder if you do not see it."
-      );
-      toast.success(response.data.message);
-      router.push("/login");
-    } catch (error: unknown) {
-      if (typeof error === "object" && error !== null) {
-        const errorObject = error as {
-          response?: { data?: { error?: string } };
-        };
-
-        if (errorObject.response?.data?.error) {
-          setErrorMessage(errorObject.response.data.error);
-        }
+      const payload: Record<string, unknown> = {
+        email: data.email,
+        password: data.password,
+        confirmPassword: data.confirmPassword,
+      };
+      if (showAppsumoCode && data.appsumoCode) {
+        payload["appsumo_code"] = data.appsumoCode;
+        // Some APIs expect `code` as well — include if backend needs it
+        payload["code"] = data.appsumoCode;
       }
-      toast.error(errorMessage);
 
-      if (errorMessage === "Email already exists") {
+      const response = await api.post(submitUrl, payload);
+
+      // AppSumo endpoint returns 201 with tokens (access, refresh) — handle it
+      if (response.status === 201) {
+        const { access, refresh, message } = response.data || {};
+        if (access && typeof window !== "undefined") {
+          // Persist tokens similarly to login flow (client-side only)
+          try {
+            Cookies.set("access_token", access, { expires: 7 });
+            if (refresh) Cookies.set("refresh_token", refresh, { expires: 7 });
+          } catch {
+            // ignore cookie set errors (e.g., disabled cookies)
+          }
+        }
+
+        setSuccessMessage(message || "Registration successful!");
+        toast.success(message || "Registration successful!");
+        // Decide whether to auto-redirect to app or login; default to home
+        router.push("/");
+      } else {
+        // Fallback for non-201 success (e.g., 200)
+        setSuccessMessage(
+          "Registration successful! Please check your email for verification."
+        );
+        toast.success(response.data?.message || "Registration successful!");
         router.push("/login");
+      }
+    } catch (error: unknown) {
+      // Axios error handling
+      if (typeof error === "object" && error !== null) {
+        const err = error as {
+          response?: { status?: number; data?: { error?: string } };
+        };
+        const status = err.response?.status;
+        if (status === 409) {
+          setErrorMessage("Conflict: email or code already used.");
+          toast.error("Conflict: email or code already used.");
+        } else if (status === 400) {
+          setErrorMessage(
+            err.response?.data?.error || "Validation failed. Check your input."
+          );
+          toast.error(err.response?.data?.error || "Validation failed.");
+        } else if (err.response?.data?.error) {
+          setErrorMessage(err.response.data.error);
+          toast.error(err.response.data.error);
+        } else {
+          setErrorMessage("An unexpected error occurred.");
+          toast.error("An unexpected error occurred.");
+        }
       }
     } finally {
       setIsLoading(false);
@@ -152,6 +203,15 @@ export default function RegisterForm() {
           <p className="text-red-500 mt-1">{errors.confirmPassword.message}</p>
         )}
       </div>
+      {showAppsumoCode && (
+        <div>
+          <Label htmlFor="appsumoCode">AppSumo Code</Label>
+          <Input type="text" id="appsumoCode" {...register("appsumoCode")} />
+          {errors.appsumoCode && (
+            <p className="text-red-500 mt-1">{errors.appsumoCode.message}</p>
+          )}
+        </div>
+      )}
       {errorMessage && <p className="text-red-500">{errorMessage}</p>}
       {successMessage && <p className="text-green-500">{successMessage}</p>}
       <Button
