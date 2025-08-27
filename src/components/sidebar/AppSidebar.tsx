@@ -37,6 +37,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import Link from "next/link";
 
 const navigationCategories = [
   {
@@ -258,32 +259,34 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarContent>
       <SidebarFooter className="border-t border-slate-700/50 bg-gradient-to-r from-slate-800/30 to-slate-700/20 backdrop-blur-sm">
         <div className="p-4 group-data-[collapsible=icon]:p-2">
-          <div
-            className={cn(
-              "group flex items-center gap-3 rounded-xl p-3 transition-all duration-300 cursor-pointer group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:w-10 group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:justify-center",
-              "hover:bg-gradient-to-r hover:from-slate-700/30 hover:to-slate-600/20 hover:scale-[1.02]",
-              "border border-transparent hover:border-slate-600/30"
-            )}
-          >
-            <div className="relative">
-              <Avatar className="h-10 w-10 ring-2 ring-slate-600/50 transition-all duration-300 group-hover:ring-slate-500/70">
-                <AvatarImage src={userAvatar} alt={userName} />
-                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white font-semibold">
-                  {userName ? userName.charAt(0).toUpperCase() : "U"}
-                </AvatarFallback>
-              </Avatar>
-              <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-green-500 ring-2 ring-slate-800" />
+          <Link href="/profile">
+            <div
+              className={cn(
+                "group flex items-center gap-3 rounded-xl p-3 transition-all duration-300 cursor-pointer group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:w-10 group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:justify-center",
+                "hover:bg-gradient-to-r hover:from-slate-700/30 hover:to-slate-600/20 hover:scale-[1.02]",
+                "border border-transparent hover:border-slate-600/30"
+              )}
+            >
+              <div className="relative">
+                <Avatar className="h-10 w-10 ring-2 ring-slate-600/50 transition-all duration-300 group-hover:ring-slate-500/70">
+                  <AvatarImage src={userAvatar} alt={userName} />
+                  <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white font-semibold">
+                    {userName ? userName.charAt(0).toUpperCase() : "U"}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-green-500 ring-2 ring-slate-800" />
+              </div>
+              <div className="flex-1 min-w-0 group-data-[collapsible=icon]:hidden">
+                <p className="text-sm font-medium text-white group-hover:text-slate-100 transition-colors duration-300">
+                  {userName}
+                </p>
+                <p className="text-xs text-slate-400 group-hover:text-slate-300 transition-colors duration-300 truncate">
+                  {userEmail}
+                </p>
+              </div>
+              <ChevronRight className="h-4 w-4 text-slate-400 transition-all duration-300 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-data-[collapsible=icon]:hidden" />
             </div>
-            <div className="flex-1 min-w-0 group-data-[collapsible=icon]:hidden">
-              <p className="text-sm font-medium text-white group-hover:text-slate-100 transition-colors duration-300">
-                {userName}
-              </p>
-              <p className="text-xs text-slate-400 group-hover:text-slate-300 transition-colors duration-300 truncate">
-                {userEmail}
-              </p>
-            </div>
-            <ChevronRight className="h-4 w-4 text-slate-400 transition-all duration-300 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-data-[collapsible=icon]:hidden" />
-          </div>
+          </Link>
         </div>
       </SidebarFooter>
     </Sidebar>

@@ -79,7 +79,7 @@ export function GenerateVideoDialog({
   const [currentGenerationType, setCurrentGenerationType] = useState<
     "showcase" | "talking"
   >("showcase");
-  const [showWarning, setShowWarning] = useState(false);
+  // warning dialog removed - generation will start immediately
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -272,12 +272,16 @@ export function GenerateVideoDialog({
   };
 
   const handleGenerateClick = (type: "showcase" | "talking") => {
-    setCurrentGenerationType(type);
-    setShowWarning(true);
+    // kept as a small wrapper for existing button handlers
+    handleGenerateVideo(type);
   };
 
-  const handleGenerateVideo = async () => {
-    setShowWarning(false);
+  const handleGenerateVideo = async (
+    generationTypeParam?: "showcase" | "talking"
+  ) => {
+    // allow immediate generation by passing the desired type
+    const generationType = generationTypeParam ?? currentGenerationType;
+    setCurrentGenerationType(generationType);
     setIsGenerating(true);
     setCurrentTaskId(null);
 
@@ -285,7 +289,7 @@ export function GenerateVideoDialog({
       const csrfToken = Cookies.get("csrf_token");
       let response;
 
-      if (currentGenerationType === "talking") {
+      if (generationType === "talking") {
         // Validate talking ad requirements
         if (!talkingText.trim()) {
           toast.error("Please enter text for the talking video");
@@ -424,7 +428,7 @@ export function GenerateVideoDialog({
       }
 
       // Check if task was submitted successfully (202 status expected)
-      if (response.data?.task_id) {
+  if (response.data?.task_id) {
         setCurrentTaskId(response.data.task_id);
 
         // Log successful submission details
@@ -442,8 +446,8 @@ export function GenerateVideoDialog({
 
         toast.success(
           `🚀 ${
-            currentGenerationType.charAt(0).toUpperCase() +
-            currentGenerationType.slice(1)
+            generationType.charAt(0).toUpperCase() +
+            generationType.slice(1)
           } video generation started! Task ID: ${response.data.task_id.substring(
             0,
             8
@@ -484,7 +488,7 @@ export function GenerateVideoDialog({
         console.error("🔍 Backend error response:", errorData);
 
         // Handle documented error responses
-        if (status === 400) {
+          if (status === 400) {
           // Invalid request data
           const details =
             errorData?.details ||
@@ -529,13 +533,49 @@ export function GenerateVideoDialog({
     }
   };
 
-  const handleDownload = (videoUrl: string) => {
-    const link = document.createElement("a");
-    link.href = videoUrl;
-    link.download = `generated-video-${Date.now()}.mp4`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const handleDownload = async (video: GeneratedVideo) => {
+    const videoUrl = video.url;
+    const suggestedName = `${video.type}-${video.id.substring(0, 8)}-${new Date(
+      video.createdAt
+    )
+      .toISOString()
+      .replace(/[:.]/g, "-")}.mp4`;
+
+    try {
+      toast.info("Preparing download...");
+      const res = await fetch(videoUrl, { method: "GET" });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = suggestedName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Revoke object URL after a short delay
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+
+      toast.success("Download started");
+    } catch (err) {
+      console.error("Download failed, falling back to opening in new tab:", err);
+      // Fallback: open the video URL in a new tab/window
+      try {
+        window.open(videoUrl, "_blank", "noopener,noreferrer");
+        toast.warning(
+          "Could not download directly due to CORS or server settings; opened video in a new tab instead."
+        );
+      } catch (openErr) {
+        console.error("Fallback open failed:", openErr);
+        toast.error("Failed to download or open the video.");
+      }
+    }
   };
 
   // Helper functions for showcase scenes
@@ -747,6 +787,7 @@ export function GenerateVideoDialog({
               >
                 {/* Video Type Selection Cards */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6">
+                  {/* Showcase */}
                   <motion.div
                     className={`relative overflow-hidden rounded-xl sm:rounded-2xl border-2 transition-all duration-300 cursor-pointer group ${
                       activeGenerateTab === "showcase"
@@ -806,6 +847,7 @@ export function GenerateVideoDialog({
                     )}
                   </motion.div>
 
+                    {/* Talking */}
                   <motion.div
                     className={`relative overflow-hidden rounded-xl sm:rounded-2xl border-2 transition-all duration-300 cursor-pointer group ${
                       activeGenerateTab === "talking"
@@ -1034,9 +1076,9 @@ export function GenerateVideoDialog({
                         <h3 className="text-base sm:text-lg font-semibold text-white mb-2 sm:mb-3 lg:mb-4 flex items-center">
                           <Mic className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-purple-400" />
                           <span className="hidden sm:inline">
-                            Audio Input (Optional)
+                            Audio Input
                           </span>
-                          <span className="sm:hidden">Audio (Optional)</span>
+                          <span className="sm:hidden">Audio</span>
                         </h3>
 
                         <div className="space-y-2 sm:space-y-3 lg:space-y-4">
@@ -1305,7 +1347,7 @@ export function GenerateVideoDialog({
                             <Button
                               size="lg"
                               className="w-full sm:w-auto bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] text-sm sm:text-base"
-                              onClick={() => handleDownload(video.url)}
+                              onClick={() => handleDownload(video)}
                             >
                               <Download className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
                               <span className="hidden sm:inline">Download</span>
@@ -1324,7 +1366,7 @@ export function GenerateVideoDialog({
       </Dialog>
 
       {/* Warning Dialog */}
-      <Dialog open={showWarning} onOpenChange={setShowWarning}>
+      {/* <Dialog open={showWarning} onOpenChange={setShowWarning}>
         <DialogContent className="max-w-sm sm:max-w-md bg-gradient-to-br from-slate-800 to-slate-900 text-white border-slate-600/50 rounded-2xl mx-4 sm:mx-auto">
           <DialogHeader className="space-y-3">
             <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
@@ -1365,7 +1407,7 @@ export function GenerateVideoDialog({
             </div>
           </div>
         </DialogContent>
-      </Dialog>
+      </Dialog> */}
     </>
   );
 }

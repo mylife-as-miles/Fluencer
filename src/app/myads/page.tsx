@@ -16,15 +16,17 @@ import {
 import AvatarPickerDialog from "@/components/MyAdsComponents/AvatarPickerDialog";
 import { Button } from "@/components/ui/button";
 import { BsArrowRepeat } from "react-icons/bs";
-import ScriptTextArea from "@/components/ScriptTextArea";
 import { GenerateVideoDialog } from "@/components/MyAdsComponents/GenerateVideoDialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { ImageUploadArea } from "@/components/MyAdsComponents/ImageUploadArea";
 import { AvatarUploadArea } from "@/components/MyAdsComponents/AvatarUploadArea";
 import { PulseLoader } from "@/components/LoadingAnimations";
+import { EmptyState } from "@/components/EmptyState";
+import { Sparkles } from "lucide-react";
 import api from "@/lib/api";
 import Image from "next/image";
+import SimpleTextArea from "@/components/SimpleTextArea";
 
 interface AspectRatioOption {
   label: string;
@@ -74,9 +76,7 @@ export default function MyAdsGenerator(): React.ReactNode {
   const [expanded, setExpanded] = useState<boolean>(false);
   const [aspectRatio, setAspectRatio] = useState<string>("16:9");
 
-  const previewImage: string =
-    imageUrl ||
-    "https://images.unsplash.com/photo-1698612059359-c68a1015b69f?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTF8fEFuJTIwaW1hZ2UlMjBvZiUyMGElMjBtYW4lMjBhZHZlcnRpc2luZyUyMGElMjB3YXRjaHxlbnwwfHwwfHx8MA%3D%3D";
+  const previewImage = imageUrl;
 
   const aspectRatioOptions: AspectRatioOption[] = [
     {
@@ -604,13 +604,21 @@ export default function MyAdsGenerator(): React.ReactNode {
                 <Button
                   size="sm"
                   className="flex gap-1 cursor-pointer"
-                  onClick={() => console.log("Rewrite clicked")}
+                  onClick={() => {
+                    setScriptText("");
+                    // focus the textarea so user can start typing immediately
+                    const el = document.getElementById(
+                      "simple-textarea"
+                    ) as HTMLTextAreaElement | null;
+                    if (el) el.focus();
+                    toast.info("Prompt cleared");
+                  }}
                 >
                   <BsArrowRepeat />
                   <span>Rewrite</span>
                 </Button>
               </div>
-              <ScriptTextArea
+              <SimpleTextArea
                 characterLimit={700}
                 value={scriptText}
                 onChange={(value: string) => setScriptText(value)}
@@ -719,7 +727,8 @@ export default function MyAdsGenerator(): React.ReactNode {
                     Generating preview image. This may take a few seconds....
                   </motion.p>
                 </motion.div>
-              ) : (
+              ) : // If no preview image and not generating, show a friendly empty state
+              previewImage ? (
                 <motion.div
                   key={previewImage}
                   initial={{ opacity: 0, scale: 0.9 }}
@@ -735,6 +744,14 @@ export default function MyAdsGenerator(): React.ReactNode {
                     unoptimized
                   />
                 </motion.div>
+              ) : (
+                <div className="w-full h-full flex items-center justify-center">
+                  <EmptyState
+                    icon={Sparkles}
+                    title="No preview yet"
+                    description="Generate an image to see a preview here. Upload images and enter a prompt, then click Generate Image. Use the left panel to create one."
+                  />
+                </div>
               )}
             </AnimatePresence>
 
@@ -777,19 +794,30 @@ export default function MyAdsGenerator(): React.ReactNode {
                   onClick={handleCloseExpand}
                 >
                   <motion.div
-                    className="relative w-full h-full max-w-[90vw] max-h-[90vh]"
+                    className="relative w-full h-full max-w-[90vw] max-h-[90vh] flex items-center justify-center"
                     initial={{ scale: 0.9 }}
                     animate={{ scale: 1 }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Image
-                      src={previewImage}
-                      alt="Expanded Preview"
-                      className="object-contain"
-                      fill
-                      unoptimized
-                      priority
-                    />
+                    {previewImage ? (
+                      <Image
+                        src={previewImage}
+                        alt="Expanded Preview"
+                        className="object-contain"
+                        fill
+                        unoptimized
+                        priority
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center p-8">
+                        <EmptyState
+                          icon={Sparkles}
+                          title="No preview available"
+                          description="There is no generated preview to expand. Generate an image first. Use the left panel to create one."
+                        />
+                      </div>
+                    )}
+
                     <button
                       className="absolute top-4 right-4 bg-white rounded-full p-2 shadow hover:bg-gray-200 z-10"
                       onClick={handleCloseExpand}
@@ -815,7 +843,7 @@ export default function MyAdsGenerator(): React.ReactNode {
           <GenerateVideoDialog
             open={generateVideo}
             onOpenChangeAction={(open: boolean) => setGenerateVideo(open)}
-            previewImage={previewImage}
+            previewImage={previewImage ?? ""}
           />
         </div>
       </div>
