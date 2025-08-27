@@ -51,19 +51,19 @@ export default function PricingPage() {
 
           <div className="flex flex-col items-start justify-center gap-3 w-full">
             <p className="text-xl flex items-center justify-evenly w-full border border-brand-border p-3 rounded-xl">
-              <span className="w-1/3">50 credits</span>{" "}
+              <span className="w-1/3">1000 credits</span>{" "}
               <span className="w-1/3">→</span>{" "}
-              <span className="w-1/3">$150</span>
+              <span className="w-1/3">$9</span>
             </p>
             <p className="text-xl flex items-center justify-evenly w-full border border-brand-border p-3 rounded-xl">
-              <span className="w-1/3">100 credits</span>{" "}
+              <span className="w-1/3">5000 credits</span>{" "}
               <span className="w-1/3">→</span>{" "}
-              <span className="w-1/3">$250</span>
+              <span className="w-1/3">$29</span>
             </p>
             <p className="text-xl flex items-center justify-evenly w-full border border-brand-border p-3 rounded-xl">
-              <span className="w-1/3">200 credits</span>{" "}
+              <span className="w-1/3">10000 credits</span>{" "}
               <span className="w-1/3">→</span>{" "}
-              <span className="w-1/3">$450</span>
+              <span className="w-1/3">$49</span>
             </p>
           </div>
         </Card>

@@ -7,7 +7,6 @@ import {
   Download,
   Video,
   Wand2,
-  AlertCircle,
   VideoIcon,
   Presentation,
   MessageSquare,
@@ -1365,49 +1364,6 @@ export function GenerateVideoDialog({
         </DialogContent>
       </Dialog>
 
-      {/* Warning Dialog */}
-      {/* <Dialog open={showWarning} onOpenChange={setShowWarning}>
-        <DialogContent className="max-w-sm sm:max-w-md bg-gradient-to-br from-slate-800 to-slate-900 text-white border-slate-600/50 rounded-2xl mx-4 sm:mx-auto">
-          <DialogHeader className="space-y-3">
-            <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
-              <AlertCircle className="text-amber-400 w-5 h-5 sm:w-6 sm:h-6" />
-              <span className="hidden sm:inline">Ready to Create?</span>
-              <span className="sm:hidden">Ready?</span>
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-3 sm:space-y-4">
-            <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              {currentGenerationType === "showcase" ? "Showcase" : "Talking"}{" "}
-              video generation is a one-time process. You won&apos;t be able to
-              regenerate this exact video again.
-            </p>
-            <p className="font-semibold text-white text-sm sm:text-base">
-              Make sure your{" "}
-              {currentGenerationType === "showcase"
-                ? "scenes are"
-                : "script is"}{" "}
-              exactly what you want before proceeding.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-end pt-2 sm:pt-4">
-              <Button
-                variant="outline"
-                className="w-full sm:w-auto bg-slate-700 hover:bg-slate-600 border-slate-600 text-white order-2 sm:order-1"
-                onClick={() => setShowWarning(false)}
-              >
-                <span className="hidden sm:inline">Cancel</span>
-                <span className="sm:hidden">Cancel</span>
-              </Button>
-              <Button
-                onClick={handleGenerateVideo}
-                className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold order-1 sm:order-2"
-              >
-                <span className="hidden sm:inline">Let&apos;s Create! ✨</span>
-                <span className="sm:hidden">Create! ✨</span>
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog> */}
     </>
   );
 }
